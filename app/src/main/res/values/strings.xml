@@ -95,7 +95,7 @@
 
     <!-- Debian engine (phase 2) -->
     <string name="engine_debian" translatable="false">Debian Linux (PRoot)</string>
-    <string name="engine_debian_note">Full Debian 13 for ARM64 running next to Android, without root. Includes a desktop (XFCE), a real terminal, Node.js and Arabic fonts. First setup downloads about 300 MB — use Wi-Fi.</string>
+    <string name="engine_debian_note">Full Debian 13 for ARM64 running next to Android, without root. Includes a desktop (XFCE), a real terminal, Node.js and Arabic fonts. First setup downloads about 360 MB — use Wi-Fi.</string>
     <string name="stage_download">● Downloading Debian… %1$d%%</string>
     <string name="stage_verify">● Checking the download… %1$d%%</string>
     <string name="stage_extract">● Installing files… %1$d%%</string>
@@ -106,7 +106,7 @@
     <string name="error_rootfs_unavailable">This build does not know which Debian image to download yet. Install the latest APK from GitHub.</string>
     <string name="error_download_failed">Download failed. Check the internet connection and try again — it resumes where it stopped.</string>
     <string name="error_checksum">The downloaded file did not match its fingerprint, so it was deleted. Try again.</string>
-    <string name="error_no_space">Not enough free storage. Debian needs about 2 GB free.</string>
+    <string name="error_no_space">Not enough free storage. Debian needs about 3 GB free.</string>
 
     <!-- Terminal (Debian) -->
     <string name="terminal_reload">Reload</string>

@@ -14,10 +14,17 @@ printf 'nameserver 8.8.8.8\nnameserver 1.1.1.1\n' > "$ROOTFS/etc/resolv.conf.hos
 rm -f "$ROOTFS/etc/resolv.conf"; mv "$ROOTFS/etc/resolv.conf.hos" "$ROOTFS/etc/resolv.conf"
 cp -a "$ROOTFS/root/." "$HOME_DIR/" 2>/dev/null || true
 
+# Use the Termux-only flags when this proot build has them.
+FLAGS=()
+for f in --kill-on-exit --link2symlink --sysvipc; do
+  proot --help 2>&1 | grep -q -- "$f" && FLAGS+=("$f")
+done
+echo "proot flags: ${FLAGS[*]:-none}"
+
 run() { # run <env...> -- <command>
   local envs=()
   while [ "$1" != "--" ]; do envs+=("$1"); shift; done; shift
-  proot --kill-on-exit --link2symlink -0 -r "$ROOTFS" \
+  proot "${FLAGS[@]}" -0 -r "$ROOTFS" \
     -b /dev -b /proc -b /sys -b "$ROOTFS/tmp:/dev/shm" -b "$HOME_DIR:/root" -w /root \
     /usr/bin/env -i HOME=/root USER=root LANG=C.UTF-8 TERM=xterm-256color TMPDIR=/tmp \
     PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \

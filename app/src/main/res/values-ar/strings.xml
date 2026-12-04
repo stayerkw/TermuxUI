@@ -80,7 +80,7 @@
     <string name="settings_about">حول</string>
     <string name="settings_version">الإصدار %1$s</string>
 
-    <string name="engine_debian_note">نظام Debian 13 كامل لمعالجات ARM64 يعمل بجانب Android بدون Root. يتضمن سطح مكتب (XFCE) وطرفية حقيقية وNode.js وخطوطاً عربية. التجهيز الأول ينزّل نحو 300 ميغابايت — استخدم Wi-Fi.</string>
+    <string name="engine_debian_note">نظام Debian 13 كامل لمعالجات ARM64 يعمل بجانب Android بدون Root. يتضمن سطح مكتب (XFCE) وطرفية حقيقية وNode.js وخطوطاً عربية. التجهيز الأول ينزّل نحو 360 ميغابايت — استخدم Wi-Fi.</string>
     <string name="stage_download">● جارٍ تنزيل Debian… %1$d%%</string>
     <string name="stage_verify">● جارٍ فحص الملف… %1$d%%</string>
     <string name="stage_extract">● جارٍ تثبيت الملفات… %1$d%%</string>
@@ -91,7 +91,7 @@
     <string name="error_rootfs_unavailable">هذه النسخة لا تعرف بعد أي نسخة Debian تنزّل. ثبّت آخر APK من GitHub.</string>
     <string name="error_download_failed">فشل التنزيل. تأكد من الإنترنت وأعد المحاولة — سيُكمل من حيث توقف.</string>
     <string name="error_checksum">الملف المنزَّل لا يطابق بصمته، فتم حذفه. أعد المحاولة.</string>
-    <string name="error_no_space">المساحة غير كافية. يحتاج Debian نحو 2 غيغابايت فارغة.</string>
+    <string name="error_no_space">المساحة غير كافية. يحتاج Debian نحو 3 غيغابايت فارغة.</string>
 
     <string name="terminal_reload">تحديث</string>
     <string name="terminal_install_claude">تثبيت Claude</string>
