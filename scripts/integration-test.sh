@@ -75,7 +75,10 @@ echo "XFCE OK (window manager, panel, desktop)"
 
 echo "== desktop terminal joins the root session"
 for _ in $(seq 1 150); do [ -S "$ROOTFS/tmp/hamedos/desktop.dtach" ] && break; sleep 0.2; done
-[ -S "$ROOTFS/tmp/hamedos/desktop.dtach" ] || { echo "desktop terminal bridge missing"; cat "$BASE/terminal.log"; exit 1; }
+[ -S "$ROOTFS/tmp/hamedos/desktop.dtach" ] || {
+  echo "desktop terminal bridge missing"; cat "$BASE/terminal.log"; ls -la "$ROOTFS/tmp/hamedos"; pgrep -fa "dtach|tmux|hamedos-shell"
+  run -- 'TERM=xterm-256color dtach -n /tmp/hamedos/try.dtach -Ez /usr/local/bin/hamedos-shell; echo rc=$?; sleep 2; ls -la /tmp/hamedos; pgrep -fa dtach'
+  exit 1; }
 sleep 3
 pgrep -fa "dtach -a" || { echo "desktop terminal is not attached"; }
 pgrep -fa "xfce4-terminal" >/dev/null || { echo "HamedOS terminal window not open"; tail -n 30 "$ROOTFS/tmp/hamedos/xfce.log"; exit 1; }
