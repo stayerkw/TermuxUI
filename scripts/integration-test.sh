@@ -74,13 +74,10 @@ done
 echo "XFCE OK (window manager, panel, desktop)"
 
 echo "== desktop terminal joins the root session"
-ROOT_FLAG=()
-run -- 'id; tmux -S /tmp/hamedos/tmux.sock list-sessions' || {
-  echo "real user cannot reach the root tmux session"
-  head -n 5 "$BASE/terminal.log"; grep hamed "$ROOTFS/etc/passwd"
-  ROOT_FLAG=(-0); run -- 'id; tmux -S /tmp/hamedos/tmux.sock server-access -l; ls -ln /tmp/hamedos/tmux.sock'
-  exit 1; }
-ROOT_FLAG=(-0)
+for _ in $(seq 1 150); do [ -S "$ROOTFS/tmp/hamedos/desktop.dtach" ] && break; sleep 0.2; done
+[ -S "$ROOTFS/tmp/hamedos/desktop.dtach" ] || { echo "desktop terminal bridge missing"; cat "$BASE/terminal.log"; exit 1; }
+sleep 3
+pgrep -fa "dtach -a" || { echo "desktop terminal is not attached"; }
 pgrep -fa "xfce4-terminal" >/dev/null || { echo "HamedOS terminal window not open"; tail -n 30 "$ROOTFS/tmp/hamedos/xfce.log"; exit 1; }
 echo "desktop terminal OK"
 

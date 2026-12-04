@@ -6,6 +6,21 @@ set -u
 mkdir -p /tmp/hamedos
 # Create the shared session now, so the desktop terminal can join it at once.
 /usr/local/bin/hamedos-shell --prepare && echo "[hamedos] tmux session ready" || echo "[hamedos] tmux session not ready"
+
+# Bridge for the desktop terminal: the desktop runs as the real app user and
+# cannot join a root tmux server, so a root dtach session holds a tmux client
+# that the desktop attaches to (dtach does no user checks; the socket is in
+# the app's private /tmp).
+(
+  if ! command -v dtach >/dev/null 2>&1; then
+    echo "[hamedos] installing dtach (one time)"
+    { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq dtach; } >/tmp/hamedos/dtach-install.log 2>&1 \
+      || echo "[hamedos] dtach install failed, see /tmp/hamedos/dtach-install.log"
+  fi
+  rm -f /tmp/hamedos/desktop.dtach
+  command -v dtach >/dev/null 2>&1 && dtach -n /tmp/hamedos/desktop.dtach -Ez /usr/local/bin/hamedos-shell \
+    && echo "[hamedos] desktop terminal bridge ready"
+) &
 echo "[hamedos] terminal service starting (ttyd $(ttyd --version 2>/dev/null | awk '{print $3}'))"
 exec ttyd --interface 127.0.0.1 --port 7681 --writable \
   --credential "hamedos:${HOS_TOKEN:?HOS_TOKEN missing}" \
