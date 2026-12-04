@@ -53,10 +53,10 @@ wait_port 6080 120 || { cat "$BASE/desktop.log"; exit 1; }
 curl -fsS http://127.0.0.1:6080/vnc.html -o "$BASE/vnc.html"
 grep -qi "noVNC" "$BASE/vnc.html" || { echo "noVNC page missing"; exit 1; }
 echo "noVNC page OK"
-sleep 10
-pgrep -fa "xfce4-session|xfwm4|xfce4-panel|xfdesktop" || true
+sleep 25
+pgrep -fa "xfce4-session|xfwm4|xfce4-panel|xfdesktop|xfconfd|xfsettingsd|dbus" || true
 for part in xfce4-session xfwm4 xfce4-panel; do
-  pgrep -f "$part" >/dev/null || { echo "XFCE part not running: $part"; run -- 'tail -n 40 /tmp/hamedos/xfce.log'; cat "$BASE/desktop.log"; exit 1; }
+  pgrep -f "$part" >/dev/null || { echo "XFCE part not running: $part"; echo "--- xfce.log"; cat "$ROOTFS/tmp/hamedos/xfce.log"; echo "--- desktop.log"; cat "$BASE/desktop.log"; exit 1; }
 done
 echo "XFCE OK (session, window manager, panel)"
 
