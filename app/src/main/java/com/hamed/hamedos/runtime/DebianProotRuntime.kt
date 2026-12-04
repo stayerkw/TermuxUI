@@ -207,7 +207,9 @@ class DebianProotRuntime(
         _desktop.value = DesktopState.Starting
         val pass = randomToken(8)
         val launched = withContext(Dispatchers.IO) {
-            runCatching { launch("exec /usr/local/bin/hamedos-desktop", mapOf("HOS_VNC_PASS" to pass), "desktop") }
+            runCatching {
+                launch("exec /usr/local/bin/hamedos-desktop", mapOf("HOS_VNC_PASS" to pass), "desktop", fakeRoot = false)
+            }
         }.getOrElse { e ->
             _desktop.value = DesktopState.Error(e.message)
             return@withLock Result.failure(e)
@@ -305,8 +307,8 @@ class DebianProotRuntime(
     // ----------------------------------------------------------------- helpers
 
     /** Starts a proot process and streams its output into the log. */
-    private fun launch(command: String, env: Map<String, String>, tag: String): Launched {
-        val process = launcher.start(command, env)
+    private fun launch(command: String, env: Map<String, String>, tag: String, fakeRoot: Boolean = true): Launched {
+        val process = launcher.start(command, env, fakeRoot)
         val launched = Launched(process)
         scope.launch {
             try {

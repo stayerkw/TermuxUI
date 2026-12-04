@@ -2,6 +2,14 @@
 # HamedOS desktop: XFCE on TigerVNC (:1) shown through noVNC on 127.0.0.1:6080.
 # Started by the HamedOS app; VNC password comes from HOS_VNC_PASS.
 set -u
+# The desktop runs as the phone's real app user (not fake root), so D-Bus and
+# GLib can prove who they are. Give that user a name and /root as home.
+UID_NOW="$(id -u)"; GID_NOW="$(id -g)"
+if [ "$UID_NOW" != 0 ] && ! grep -q "^[^:]*:[^:]*:$UID_NOW:" /etc/passwd; then
+  echo "hamed:x:$UID_NOW:$GID_NOW:HamedOS:/root:/bin/bash" >> /etc/passwd
+  grep -q "^[^:]*:[^:]*:$GID_NOW:" /etc/group || echo "hamed:x:$GID_NOW:" >> /etc/group
+fi
+export USER="$(id -un 2>/dev/null || echo hamed)" LOGNAME="$(id -un 2>/dev/null || echo hamed)" HOME=/root
 RUN=/tmp/hamedos
 mkdir -p "$RUN"
 export DISPLAY=:1

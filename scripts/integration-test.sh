@@ -21,10 +21,11 @@ for f in --kill-on-exit --link2symlink --sysvipc; do
 done
 echo "proot flags: ${FLAGS[*]:-none}"
 
-run() { # run <env...> -- <command>
+ROOT_FLAG=(-0)
+run() { # run <env...> -- <command>   (ROOT_FLAG=() runs as the real user, like the app's desktop)
   local envs=()
   while [ "$1" != "--" ]; do envs+=("$1"); shift; done; shift
-  proot "${FLAGS[@]}" -0 -r "$ROOTFS" \
+  proot "${FLAGS[@]}" "${ROOT_FLAG[@]}" -r "$ROOTFS" \
     -b /dev -b /proc -b /sys -b "$ROOTFS/tmp:/dev/shm" -b "$HOME_DIR:/root" -w /root \
     /usr/bin/env -i HOME=/root USER=root LANG=C.UTF-8 TERM=xterm-256color TMPDIR=/tmp \
     PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
@@ -48,7 +49,9 @@ grep -qi "<html" "$BASE/terminal.html" || { echo "terminal page missing"; exit 1
 echo "terminal page OK (auth enforced)"
 
 echo "== desktop"
+ROOT_FLAG=()
 run HOS_VNC_PASS=abcd1234 -- 'exec /usr/local/bin/hamedos-desktop' > "$BASE/desktop.log" 2>&1 &
+ROOT_FLAG=(-0)
 wait_port 6080 120 || { cat "$BASE/desktop.log"; exit 1; }
 curl -fsS http://127.0.0.1:6080/vnc.html -o "$BASE/vnc.html"
 grep -qi "noVNC" "$BASE/vnc.html" || { echo "noVNC page missing"; exit 1; }

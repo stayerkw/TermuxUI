@@ -19,7 +19,12 @@ class ProotLauncher(private val paths: HosPaths) {
         Files.createSymbolicLink(link, paths.talloc.toPath())
     }
 
-    fun command(guestCommand: String, guestEnv: Map<String, String>): List<String> {
+    /**
+     * [fakeRoot]: the terminal runs as (fake) root so apt and installs work.
+     * The desktop runs as the real app user: GLib/D-Bus send the user id through
+     * the kernel, which refuses a faked id, and XFCE then cannot start.
+     */
+    fun command(guestCommand: String, guestEnv: Map<String, String>, fakeRoot: Boolean = true): List<String> {
         val rootfs = paths.rootfs.absolutePath
         val args = ArrayList<String>()
         // A tiny host shell prints proot's PID first, then becomes proot (exec).
@@ -31,7 +36,9 @@ class ProotLauncher(private val paths: HosPaths) {
             "--sysvipc",
             "--kernel-release=6.6.0-hamedos",
             "-L",
-            "--change-id=0:0",
+        )
+        if (fakeRoot) args += "--change-id=0:0"
+        args += listOf(
             "--rootfs=$rootfs",
             "--cwd=/root",
             "-b", "/dev",
@@ -64,9 +71,9 @@ class ProotLauncher(private val paths: HosPaths) {
         return args
     }
 
-    fun start(guestCommand: String, guestEnv: Map<String, String> = emptyMap()): Process {
+    fun start(guestCommand: String, guestEnv: Map<String, String> = emptyMap(), fakeRoot: Boolean = true): Process {
         prepare()
-        val pb = ProcessBuilder(command(guestCommand, guestEnv))
+        val pb = ProcessBuilder(command(guestCommand, guestEnv, fakeRoot))
             .directory(paths.base)
             .redirectErrorStream(true)
         pb.environment().apply {
