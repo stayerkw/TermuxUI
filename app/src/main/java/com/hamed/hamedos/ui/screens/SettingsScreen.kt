@@ -18,7 +18,15 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,6 +39,7 @@ import com.hamed.hamedos.BuildConfig
 import com.hamed.hamedos.R
 import com.hamed.hamedos.runtime.RuntimeKind
 import com.hamed.hamedos.ui.HosCard
+import com.hamed.hamedos.ui.LocalHostContext
 import com.hamed.hamedos.ui.theme.HosColors
 import com.hamed.hamedos.ui.theme.HosDimens
 
@@ -43,6 +52,7 @@ fun SettingsScreen(
     onLanguage: (AppLanguage) -> Unit,
     onEngine: (RuntimeKind) -> Unit,
     onSimulateFailure: (Boolean) -> Unit,
+    resumeCount: Int,
 ) {
     Column(
         modifier = Modifier
@@ -57,6 +67,8 @@ fun SettingsScreen(
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
         )
+
+        PhoneReadinessCard(resumeCount)
 
         HosCard {
             SectionTitle(stringResource(R.string.settings_language))
@@ -149,5 +161,82 @@ private fun ChoiceRow(label: String, selected: Boolean, enabled: Boolean, onSele
             color = if (enabled) HosColors.TextPrimary else HosColors.TextSecondary,
             fontSize = 14.sp,
         )
+    }
+}
+
+/**
+ * Samsung / Android settings that decide whether Linux keeps running:
+ * battery "Unrestricted", and the developer option that stops Android from
+ * killing apps with many child processes (XFCE + Claude Code need that).
+ */
+@Composable
+private fun PhoneReadinessCard(resumeCount: Int) {
+    val ctx = LocalHostContext.current ?: return
+    val batteryOk = remember(resumeCount) {
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+        pm.isIgnoringBatteryOptimizations(ctx.packageName)
+    }
+    HosCard {
+        SectionTitle(stringResource(R.string.ready_title))
+        Text(stringResource(R.string.ready_intro), color = HosColors.TextSecondary, fontSize = 12.sp, lineHeight = 18.sp)
+
+        ReadinessItem(
+            title = stringResource(R.string.ready_battery),
+            ok = batteryOk,
+            body = stringResource(R.string.ready_battery_body),
+            action = stringResource(R.string.ready_battery_action),
+        ) {
+            @SuppressLint("BatteryLife")
+            val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
+            open(ctx, i, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+        ReadinessItem(
+            title = stringResource(R.string.ready_sleep),
+            ok = null,
+            body = stringResource(R.string.ready_sleep_body),
+            action = stringResource(R.string.ready_sleep_action),
+        ) {
+            open(
+                ctx,
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")),
+                null,
+            )
+        }
+        ReadinessItem(
+            title = stringResource(R.string.ready_children),
+            ok = null,
+            body = stringResource(R.string.ready_children_body),
+            action = stringResource(R.string.ready_children_action),
+        ) {
+            open(ctx, Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
+        }
+    }
+}
+
+@Composable
+private fun ReadinessItem(title: String, ok: Boolean?, body: String, action: String, onAction: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = HosColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            when (ok) {
+                true -> Text(stringResource(R.string.ready_ok), color = HosColors.Success, fontSize = 12.sp)
+                false -> Text(stringResource(R.string.ready_needed), color = HosColors.Warning, fontSize = 12.sp)
+                null -> Unit
+            }
+        }
+        Text(body, color = HosColors.TextSecondary, fontSize = 12.sp, lineHeight = 18.sp)
+        if (ok != true) {
+            TextButton(onClick = onAction, modifier = Modifier.heightIn(min = HosDimens.TouchMin)) {
+                Text(action, color = HosColors.Primary)
+            }
+        }
+    }
+}
+
+private fun open(ctx: Context, intent: Intent, fallback: Intent?) {
+    try {
+        ctx.startActivity(intent)
+    } catch (_: Exception) {
+        if (fallback != null) runCatching { ctx.startActivity(fallback) }
     }
 }

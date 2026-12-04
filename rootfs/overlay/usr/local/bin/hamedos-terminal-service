@@ -1,0 +1,12 @@
+#!/bin/bash
+# HamedOS web terminal: ttyd on 127.0.0.1:7681 with a persistent tmux session.
+# Started by the HamedOS app; protected by a per-session password (HOS_TOKEN).
+set -u
+mkdir -p /tmp/hamedos
+exec ttyd --interface 127.0.0.1 --port 7681 --writable \
+  --credential "hamedos:${HOS_TOKEN:?HOS_TOKEN missing}" \
+  --client-option fontSize="${HOS_FONT_SIZE:-15}" \
+  --client-option 'theme={"background":"#0B1014","foreground":"#F2F6F7","cursor":"#25C7B7","selectionBackground":"#164A45"}' \
+  --client-option disableLeaveAlert=true \
+  --client-option titleFixed=HamedOS \
+  tmux new-session -A -s main

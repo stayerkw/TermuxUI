@@ -4,6 +4,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Debian rootfs published by .github/workflows/build-rootfs.yml.
+// Its SHA-256 is pinned into the APK at build time (-Phos.rootfsSha256=...).
+val rootfsVersion = rootProject.file("rootfs/VERSION").readText().trim()
+val rootfsUrl = "https://github.com/stayerkw/TermuxUI/releases/download/" +
+    "rootfs-v$rootfsVersion/hamedos-rootfs-arm64.tar.gz"
+val rootfsSha256 = (project.findProperty("hos.rootfsSha256") as String?)?.trim().orEmpty()
+
 android {
     namespace = "com.hamed.hamedos"
     compileSdk = 35
@@ -11,10 +18,30 @@ android {
     defaultConfig {
         applicationId = "com.hamed.hamedos"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Like Termux: a Linux environment app targets API 28 so the Linux
+        // programs it runs keep the classic exec/network behaviour that newer
+        // target levels remove. Sideloaded only (not for Google Play).
+        targetSdk = 28
+        versionCode = 2
+        versionName = "0.2.0"
+
+        // Phones only: the S25 Ultra and other 64-bit ARM devices.
+        ndk { abiFilters += "arm64-v8a" }
+
+        buildConfigField("String", "ROOTFS_VERSION", "\"$rootfsVersion\"")
+        buildConfigField("String", "ROOTFS_URL", "\"$rootfsUrl\"")
+        buildConfigField("String", "ROOTFS_SHA256", "\"$rootfsSha256\"")
+    }
+
+    // proot, its loader and libtalloc ship as native files and must be
+    // extracted to disk so they can be executed.
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+
+    lint {
+        disable += "ExpiredTargetSdkVersion"
+        disable += "OldTargetApi"
     }
 
     // Fixed debug key (committed on purpose, debug only) so every CI build has
@@ -62,6 +89,7 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.06.01")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.core:core:1.16.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")

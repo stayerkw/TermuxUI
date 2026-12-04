@@ -1,5 +1,6 @@
 package com.hamed.hamedos.runtime
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -52,13 +53,51 @@ interface LinuxRuntime {
 
     /** Clear the visible log buffer. */
     fun clearLogs()
+
+    // ---- Optional capabilities (only the Debian engine has them) ----
+
+    /** Address of the real interactive terminal while running, else null. */
+    val terminal: StateFlow<WebEndpoint?>
+        get() = NoEndpoint
+
+    val supportsDesktop: Boolean
+        get() = false
+
+    val desktop: StateFlow<DesktopState>
+        get() = NoDesktop
+
+    suspend fun startDesktop(): Result<Unit> =
+        Result.failure(RuntimeFailure(ErrorCode.UNSUPPORTED, "desktop"))
+
+    suspend fun stopDesktop(): Result<Unit> = Result.success(Unit)
 }
 
-enum class RuntimeKind { MOCK, ANDROID_SHELL }
+private val NoEndpoint: StateFlow<WebEndpoint?> = MutableStateFlow(null)
+private val NoDesktop: StateFlow<DesktopState> = MutableStateFlow(DesktopState.Unsupported)
+
+enum class RuntimeKind { DEBIAN_PROOT, ANDROID_SHELL, MOCK }
+
+/** A local web page served from inside Linux (terminal or desktop). */
+data class WebEndpoint(
+    val url: String,
+    val user: String? = null,
+    val password: String? = null,
+)
+
+sealed interface DesktopState {
+    data object Unsupported : DesktopState
+    data object Stopped : DesktopState
+    data object Starting : DesktopState
+    data class Running(val endpoint: WebEndpoint) : DesktopState
+    data object Stopping : DesktopState
+    data class Error(val detail: String?) : DesktopState
+}
+
+enum class InstallStage { DOWNLOAD, VERIFY, EXTRACT, CONFIGURE }
 
 sealed interface RuntimeState {
     data object NotInstalled : RuntimeState
-    data class Installing(val progress: Float) : RuntimeState
+    data class Installing(val progress: Float, val stage: InstallStage? = null) : RuntimeState
     data object Stopped : RuntimeState
     data object Starting : RuntimeState
     data class Running(val sinceMillis: Long) : RuntimeState
@@ -78,6 +117,13 @@ enum class ErrorCode {
     PROCESS_DIED,
     SHELL_MISSING,
     SIMULATED,
+    UNSUPPORTED,
+    UNSUPPORTED_DEVICE,
+    PROOT_MISSING,
+    ROOTFS_UNAVAILABLE,
+    DOWNLOAD_FAILED,
+    CHECKSUM_MISMATCH,
+    NO_SPACE,
 }
 
 data class LogEntry(

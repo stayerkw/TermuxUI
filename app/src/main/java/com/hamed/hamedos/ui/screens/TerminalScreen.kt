@@ -1,6 +1,11 @@
 package com.hamed.hamedos.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,16 +39,110 @@ import com.hamed.hamedos.R
 import com.hamed.hamedos.runtime.LogEntry
 import com.hamed.hamedos.runtime.Probe
 import com.hamed.hamedos.runtime.RuntimeState
+import com.hamed.hamedos.runtime.WebEndpoint
 import com.hamed.hamedos.ui.HosTopBar
+import com.hamed.hamedos.ui.LocalHostContext
+import com.hamed.hamedos.ui.LocalWebPage
+import com.hamed.hamedos.ui.WebViewHolder
 import com.hamed.hamedos.ui.theme.HosColors
 import com.hamed.hamedos.ui.theme.HosDimens
 
 /**
- * Read-only terminal view: shows the engine's log/output and offers a fixed set
- * of safe commands. Free text input is intentionally not offered in phase 1.
+ * Terminal screen. With the Debian engine it is a real interactive terminal
+ * (ttyd + tmux inside Linux) plus a row of keys phones lack (Esc, Tab, Ctrl+C,
+ * arrows). Other engines get the simple read-only view with fixed commands.
  */
 @Composable
 fun TerminalScreen(
+    state: RuntimeState,
+    simulated: Boolean,
+    logs: List<LogEntry>,
+    endpoint: WebEndpoint?,
+    holder: WebViewHolder,
+    onProbe: (Probe) -> Unit,
+    onClear: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val host = LocalHostContext.current
+    if (endpoint != null && host != null && state is RuntimeState.Running) {
+        WebTerminal(endpoint, holder, host, onBack)
+    } else {
+        ProbeTerminal(state, simulated, logs, onProbe, onClear, onBack)
+    }
+}
+
+@Composable
+private fun WebTerminal(endpoint: WebEndpoint, holder: WebViewHolder, host: Context, onBack: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .imePadding()
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { HosTopBar(stringResource(R.string.terminal_title), onBack) }
+            TextButton(onClick = { holder.reload() }) {
+                Text(stringResource(R.string.terminal_reload), color = HosColors.Primary)
+            }
+        }
+        LocalWebPage(
+            endpoint = endpoint,
+            holder = holder,
+            hostContext = host,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        )
+        // Keys that phone keyboards don't have. Always left-to-right.
+        val keys = terminalKeys()
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(HosColors.Surface),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(keys) { key ->
+                    Surface(
+                        onClick = { holder.sendToTerminal(key.data) },
+                        shape = RoundedCornerShape(HosDimens.RadiusPill),
+                        color = HosColors.SurfaceElevated,
+                        modifier = Modifier.heightIn(min = HosDimens.TouchMin),
+                    ) {
+                        Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                key.label,
+                                color = if (key.accent) HosColors.Primary else HosColors.TextPrimary,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private class TermKey(val label: String, val data: String, val accent: Boolean = false)
+
+@Composable
+private fun terminalKeys(): List<TermKey> = listOf(
+    TermKey("ESC", "\u001b"),
+    TermKey("TAB", "\t"),
+    TermKey("CTRL+C", "\u0003"),
+    TermKey("↑", "\u001b[A"),
+    TermKey("↓", "\u001b[B"),
+    TermKey("←", "\u001b[D"),
+    TermKey("→", "\u001b[C"),
+    TermKey("⏎", "\r"),
+    TermKey("claude", "claude\r", accent = true),
+    TermKey(stringResource(R.string.terminal_install_claude), "hamedos-install-claude\r", accent = true),
+)
+
+/** Read-only view with fixed safe commands (demo and Android-shell engines). */
+@Composable
+private fun ProbeTerminal(
     state: RuntimeState,
     simulated: Boolean,
     logs: List<LogEntry>,

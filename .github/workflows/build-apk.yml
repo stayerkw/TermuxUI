@@ -3,21 +3,28 @@ name: Build HamedOS APK
 on:
   push:
     branches: [hamedos-foundation, main]
+    paths-ignore: ["rootfs/**"]
+  workflow_run:
+    workflows: ["Build HamedOS rootfs"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-apk-${{ github.ref }}
+  group: build-apk
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
 
       - uses: actions/setup-java@v4
         with:
@@ -26,15 +33,35 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Unit tests (runtime layer)
-        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Fetch PRoot (Termux build, verified)
+        run: scripts/fetch-proot.sh
+
+      - name: Pin the Debian rootfs checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(cat rootfs/VERSION)
+          SHA=$(gh release download "rootfs-v${VERSION}" -p '*.sha256' -O - 2>/dev/null | cut -d' ' -f1 || true)
+          if [ -z "$SHA" ]; then
+            echo "::warning::rootfs-v${VERSION} is not published yet; this APK cannot install Debian until it is rebuilt."
+          fi
+          echo "ROOTFS_SHA=$SHA" >> "$GITHUB_ENV"
+          echo "rootfs-v${VERSION} sha256=${SHA:-<none>}"
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest -Phos.rootfsSha256="$ROOTFS_SHA"
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDebug -Phos.rootfsSha256="$ROOTFS_SHA"
 
       - name: Lint (debug)
-        run: ./gradlew --no-daemon lintDebug
+        run: ./gradlew --no-daemon lintDebug -Phos.rootfsSha256="$ROOTFS_SHA"
         continue-on-error: true
+
+      - name: Check APK contents
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/(libproot|libproot-loader|libtalloc)\.so"
 
       - name: Name APK and checksum
         run: |
@@ -43,7 +70,6 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           sha256sum "$APK" > "$APK.sha256"
           echo "APK=$APK" >> "$GITHUB_ENV"
-          ls -la "$APK" "$APK.sha256"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -65,9 +91,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -n "$ROOTFS_SHA" ]; then ROOTFS_NOTE="Debian rootfs مثبّت البصمة: ${ROOTFS_SHA:0:16}…"; else ROOTFS_NOTE="تنبيه: نسخة Debian لم تُنشر بعد وقت هذا البناء."; fi
           gh release delete hamedos-latest --yes --cleanup-tag || true
           gh release create hamedos-latest "$APK" "$APK.sha256" \
             --prerelease \
-            --target "${{ github.sha }}" \
+            --target "$(git rev-parse HEAD)" \
             --title "HamedOS Launcher — آخر بناء تجريبي" \
-            --notes "بناء تجريبي (debug) من الفرع ${{ github.ref_name }} — commit ${{ github.sha }}. واجهة المرحلة الأولى: المحرك التجريبي + صدفة Linux المدمجة في Android. ليس Debian بعد."
+            --notes "بناء تجريبي (debug) — commit $(git rev-parse --short HEAD). ${ROOTFS_NOTE}"

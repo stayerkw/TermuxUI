@@ -1,0 +1,23 @@
+#!/bin/bash
+# Installs Claude Code inside HamedOS Debian (official installer, npm fallback).
+set -e
+export PATH="$HOME/.local/bin:$PATH"
+if command -v claude >/dev/null 2>&1; then
+  echo "Claude Code is already installed: $(claude --version 2>/dev/null)"
+  echo "Run: claude"
+  exit 0
+fi
+echo "== Installing Claude Code (official installer) =="
+if ! curl -fsSL https://claude.ai/install.sh | bash; then
+  echo "== Official installer failed, trying npm =="
+  npm install -g @anthropic-ai/claude-code
+fi
+hash -r
+if command -v claude >/dev/null 2>&1; then
+  echo
+  echo "Done. Start it with:  claude"
+  echo "Sign-in: open the link it shows in your phone browser, then paste the code back here."
+else
+  echo "Installation did not finish. Copy the last error lines and send them."
+  exit 1
+fi

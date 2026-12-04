@@ -74,11 +74,11 @@
 
     <!-- Placeholder screens -->
     <string name="desktop_title">Desktop</string>
-    <string name="desktop_body">The graphical desktop (XFCE) comes in a later phase, after Debian is working in the terminal.</string>
+    <string name="desktop_body">The desktop needs the Debian engine.</string>
     <string name="apps_title">Linux apps</string>
-    <string name="apps_body">Linux apps will be listed here once Debian is installed (phase 2).</string>
+    <string name="apps_body">Linux apps will be listed here. For now open them from the desktop menu or the terminal.</string>
     <string name="files_title">Files</string>
-    <string name="files_body">The Linux home folder and a shared folder with Android will appear here (phase 3).</string>
+    <string name="files_body">Your Linux files live in the app\'s private storage. A shared folder with Android comes in a later update.</string>
     <string name="files_private_dir">App private folder</string>
     <string name="coming_later">Coming later</string>
 
@@ -92,4 +92,56 @@
     <string name="settings_simulate_failure">Simulate a start failure (demo only)</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
+
+    <!-- Debian engine (phase 2) -->
+    <string name="engine_debian" translatable="false">Debian Linux (PRoot)</string>
+    <string name="engine_debian_note">Full Debian 13 for ARM64 running next to Android, without root. Includes a desktop (XFCE), a real terminal, Node.js and Arabic fonts. First setup downloads about 300 MB — use Wi-Fi.</string>
+    <string name="stage_download">● Downloading Debian… %1$d%%</string>
+    <string name="stage_verify">● Checking the download… %1$d%%</string>
+    <string name="stage_extract">● Installing files… %1$d%%</string>
+    <string name="stage_configure">● Finishing setup… %1$d%%</string>
+    <string name="error_unsupported">Not available with this engine.</string>
+    <string name="error_unsupported_device">This phone is not 64-bit ARM, so Debian cannot run here.</string>
+    <string name="error_proot_missing">PRoot is missing from this build. Install the APK built by GitHub Actions.</string>
+    <string name="error_rootfs_unavailable">This build does not know which Debian image to download yet. Install the latest APK from GitHub.</string>
+    <string name="error_download_failed">Download failed. Check the internet connection and try again — it resumes where it stopped.</string>
+    <string name="error_checksum">The downloaded file did not match its fingerprint, so it was deleted. Try again.</string>
+    <string name="error_no_space">Not enough free storage. Debian needs about 2 GB free.</string>
+
+    <!-- Terminal (Debian) -->
+    <string name="terminal_reload">Reload</string>
+    <string name="terminal_install_claude">Install Claude</string>
+
+    <!-- Desktop (Debian) -->
+    <string name="desktop_needs_debian">The desktop needs the Debian engine. Choose it in Settings.</string>
+    <string name="desktop_body_ready">XFCE desktop inside Debian. Turn the phone sideways or use Samsung DeX for more space.</string>
+    <string name="desktop_start">Start desktop</string>
+    <string name="desktop_starting">Starting the desktop…</string>
+    <string name="desktop_stop">Stop desktop</string>
+    <string name="desktop_failed">The desktop did not start. %1$s</string>
+    <string name="desktop_tips">Tips: tap = click, two-finger tap = right click. The noVNC side menu has a keyboard button. Alt+Shift switches Arabic / English.</string>
+
+    <!-- Files -->
+    <string name="files_home">Your home folder (kept when Debian is reinstalled)</string>
+    <string name="files_system">Debian system</string>
+
+    <!-- Phone readiness (S25 Ultra / One UI) -->
+    <string name="ready_title">Phone readiness</string>
+    <string name="ready_intro">Samsung phones stop background apps aggressively. These settings keep Linux and Claude Code running.</string>
+    <string name="ready_ok">Done</string>
+    <string name="ready_needed">Needed</string>
+    <string name="ready_battery">Battery: Unrestricted</string>
+    <string name="ready_battery_body">Lets HamedOS keep running when you switch apps or lock the screen.</string>
+    <string name="ready_battery_action">Allow</string>
+    <string name="ready_sleep">Never auto sleeping apps</string>
+    <string name="ready_sleep_body">One UI: Settings → Battery → Background usage limits → Never auto sleeping apps → add HamedOS.</string>
+    <string name="ready_sleep_action">Open app settings</string>
+    <string name="ready_children">Child process limit</string>
+    <string name="ready_children_body">Android stops apps that run many programs (the desktop + Claude Code do). Developer options → "Disable child process restrictions" → on, then restart the phone. Developer options appear after tapping "Build number" 7 times in About phone → Software information.</string>
+    <string name="ready_children_action">Open developer options</string>
+
+    <!-- Notification -->
+    <string name="notif_channel">Linux session</string>
+    <string name="notif_title">HamedOS is running Linux</string>
+    <string name="notif_text">Tap to open. Stop it from the Home screen.</string>
 </resources>

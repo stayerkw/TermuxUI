@@ -1,0 +1,54 @@
+name: Build HamedOS rootfs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [hamedos-foundation]
+    paths: ["rootfs/**", ".github/workflows/build-rootfs.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-rootfs
+  cancel-in-progress: true
+
+jobs:
+  rootfs:
+    # Native arm64 runner: the Debian image is built for the phone's CPU without emulation.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Debian image
+        run: docker build --platform linux/arm64 -t hamedos-rootfs rootfs/
+
+      - name: Export and repack
+        run: |
+          VERSION=$(cat rootfs/VERSION)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          CID=$(docker create hamedos-rootfs)
+          docker export "$CID" -o rootfs.tar
+          docker rm "$CID"
+          python3 -I rootfs/pack.py rootfs.tar hamedos-rootfs-arm64.tar.gz
+          rm rootfs.tar
+          sha256sum hamedos-rootfs-arm64.tar.gz > hamedos-rootfs-arm64.tar.gz.sha256
+          ls -la hamedos-rootfs-arm64.tar.gz*
+          cat hamedos-rootfs-arm64.tar.gz.sha256
+
+      - name: Smoke test (tools present)
+        run: |
+          docker run --rm --platform linux/arm64 hamedos-rootfs bash -lc \
+            'set -e; for t in ttyd tmux Xvnc vncpasswd websockify startxfce4 node npm git curl; do command -v $t; done; node --version; ls /usr/share/novnc/vnc.html; fc-list | grep -i "Noto Sans Arabic" | head -1'
+
+      - name: Publish rootfs release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="rootfs-v${VERSION}"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" hamedos-rootfs-arm64.tar.gz hamedos-rootfs-arm64.tar.gz.sha256 \
+            --prerelease --target "${{ github.sha }}" \
+            --title "HamedOS rootfs v${VERSION} (Debian 13, arm64)" \
+            --notes "نظام Debian الذي يثبّته تطبيق HamedOS على الجوال: XFCE + طرفية ويب (ttyd/tmux) + noVNC + Node.js + خطوط عربية. يُحمَّل من داخل التطبيق ويتحقق من بصمته تلقائياً."

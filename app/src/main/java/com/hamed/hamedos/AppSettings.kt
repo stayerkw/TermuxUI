@@ -16,11 +16,11 @@ class AppSettings(context: Context) {
 
     var engine: RuntimeKind
         get() = RuntimeKind.entries.firstOrNull { it.name == prefs.getString(KEY_ENGINE, null) }
-            ?: RuntimeKind.MOCK
+            ?: RuntimeKind.DEBIAN_PROOT
         set(value) = prefs.edit().putString(KEY_ENGINE, value.name).apply()
 
     private companion object {
         const val KEY_LANGUAGE = "language"
-        const val KEY_ENGINE = "engine"
+        const val KEY_ENGINE = "engine_v2" // v2: Debian became the default
     }
 }

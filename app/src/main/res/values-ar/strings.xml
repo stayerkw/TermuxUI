@@ -64,11 +64,11 @@
     <string name="probe_uptime">مدة التشغيل</string>
 
     <string name="desktop_title">سطح المكتب</string>
-    <string name="desktop_body">سطح المكتب الرسومي (XFCE) يأتي في مرحلة لاحقة، بعد عمل Debian في الطرفية.</string>
+    <string name="desktop_body">سطح المكتب يحتاج محرك Debian.</string>
     <string name="apps_title">تطبيقات Linux</string>
-    <string name="apps_body">ستظهر تطبيقات Linux هنا بعد تثبيت Debian (المرحلة الثانية).</string>
+    <string name="apps_body">ستظهر تطبيقات Linux هنا. حالياً افتحها من قائمة سطح المكتب أو من الطرفية.</string>
     <string name="files_title">الملفات</string>
-    <string name="files_body">سيظهر هنا مجلد المنزل في Linux ومجلد مشترك مع Android (المرحلة الثالثة).</string>
+    <string name="files_body">ملفات Linux محفوظة في مساحة التطبيق الخاصة. مجلد مشترك مع Android يأتي في تحديث لاحق.</string>
     <string name="files_private_dir">مجلد التطبيق الخاص</string>
     <string name="coming_later">قريباً</string>
 
@@ -79,4 +79,49 @@
     <string name="settings_simulate_failure">محاكاة فشل التشغيل (للوضع التجريبي فقط)</string>
     <string name="settings_about">حول</string>
     <string name="settings_version">الإصدار %1$s</string>
+
+    <string name="engine_debian_note">نظام Debian 13 كامل لمعالجات ARM64 يعمل بجانب Android بدون Root. يتضمن سطح مكتب (XFCE) وطرفية حقيقية وNode.js وخطوطاً عربية. التجهيز الأول ينزّل نحو 300 ميغابايت — استخدم Wi-Fi.</string>
+    <string name="stage_download">● جارٍ تنزيل Debian… %1$d%%</string>
+    <string name="stage_verify">● جارٍ فحص الملف… %1$d%%</string>
+    <string name="stage_extract">● جارٍ تثبيت الملفات… %1$d%%</string>
+    <string name="stage_configure">● اللمسات الأخيرة… %1$d%%</string>
+    <string name="error_unsupported">غير متاح مع هذا المحرك.</string>
+    <string name="error_unsupported_device">هذا الجهاز ليس ARM بمعمارية 64 بت، لذلك لا يمكن تشغيل Debian عليه.</string>
+    <string name="error_proot_missing">محرك PRoot غير موجود في هذه النسخة. ثبّت نسخة APK المبنية من GitHub Actions.</string>
+    <string name="error_rootfs_unavailable">هذه النسخة لا تعرف بعد أي نسخة Debian تنزّل. ثبّت آخر APK من GitHub.</string>
+    <string name="error_download_failed">فشل التنزيل. تأكد من الإنترنت وأعد المحاولة — سيُكمل من حيث توقف.</string>
+    <string name="error_checksum">الملف المنزَّل لا يطابق بصمته، فتم حذفه. أعد المحاولة.</string>
+    <string name="error_no_space">المساحة غير كافية. يحتاج Debian نحو 2 غيغابايت فارغة.</string>
+
+    <string name="terminal_reload">تحديث</string>
+    <string name="terminal_install_claude">تثبيت Claude</string>
+
+    <string name="desktop_needs_debian">سطح المكتب يحتاج محرك Debian. اختره من الإعدادات.</string>
+    <string name="desktop_body_ready">سطح مكتب XFCE داخل Debian. أدر الجوال أفقياً أو استخدم Samsung DeX لمساحة أكبر.</string>
+    <string name="desktop_start">تشغيل سطح المكتب</string>
+    <string name="desktop_starting">جارٍ تشغيل سطح المكتب…</string>
+    <string name="desktop_stop">إيقاف سطح المكتب</string>
+    <string name="desktop_failed">لم يبدأ سطح المكتب. %1$s</string>
+    <string name="desktop_tips">نصائح: اللمسة = نقرة، اللمس بإصبعين = زر أيمن. في قائمة noVNC الجانبية زر للوحة المفاتيح. Alt+Shift للتبديل بين العربية والإنجليزية.</string>
+
+    <string name="files_home">مجلدك الشخصي (يبقى عند إعادة تثبيت Debian)</string>
+    <string name="files_system">نظام Debian</string>
+
+    <string name="ready_title">جاهزية الجوال</string>
+    <string name="ready_intro">هواتف سامسونج توقف التطبيقات في الخلفية بقوة. هذه الإعدادات تُبقي Linux وClaude Code يعملان.</string>
+    <string name="ready_ok">تم</string>
+    <string name="ready_needed">مطلوب</string>
+    <string name="ready_battery">البطارية: غير مقيّد</string>
+    <string name="ready_battery_body">يسمح لـ HamedOS بالاستمرار عند التنقل بين التطبيقات أو قفل الشاشة.</string>
+    <string name="ready_battery_action">سماح</string>
+    <string name="ready_sleep">التطبيقات التي لا تدخل في السكون أبداً</string>
+    <string name="ready_sleep_body">One UI: الإعدادات ← البطارية ← حدود الاستخدام في الخلفية ← التطبيقات التي لا تدخل في وضع السكون أبداً ← أضف HamedOS.</string>
+    <string name="ready_sleep_action">فتح إعدادات التطبيق</string>
+    <string name="ready_children">حد العمليات الفرعية</string>
+    <string name="ready_children_body">يوقف Android التطبيقات التي تشغّل برامج كثيرة (سطح المكتب وClaude Code يفعلان ذلك). خيارات المطور ← «تعطيل قيود العمليات الفرعية» ← تشغيل، ثم أعد تشغيل الجوال. تظهر خيارات المطور بعد الضغط 7 مرات على «رقم الإصدار» في: حول الهاتف ← معلومات البرامج.</string>
+    <string name="ready_children_action">فتح خيارات المطور</string>
+
+    <string name="notif_channel">جلسة Linux</string>
+    <string name="notif_title">HamedOS يشغّل Linux</string>
+    <string name="notif_text">اضغط للفتح. أوقفه من الشاشة الرئيسية.</string>
 </resources>

@@ -10,3 +10,6 @@ build/
 *.keystore
 *.jks
 !/app/hamedos-debug.keystore
+# Fetched in CI by scripts/fetch-proot.sh (not committed)
+/app/src/main/jniLibs/
+/app/src/main/assets/proot-versions.txt

@@ -13,6 +13,10 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.hamed.hamedos.MainViewModel
 import com.hamed.hamedos.R
+import com.hamed.hamedos.runtime.DesktopState
 import com.hamed.hamedos.runtime.RuntimeState
 import com.hamed.hamedos.ui.screens.AppsScreen
 import com.hamed.hamedos.ui.screens.DesktopScreen
@@ -55,6 +60,17 @@ fun HamedOSApp(vm: MainViewModel) {
     val state by runtime.status.collectAsState()
     val logs by runtime.logs.collectAsState()
     val simulateFailure by vm.simulateFailure.collectAsState()
+    val terminalEndpoint by runtime.terminal.collectAsState()
+    val desktop by runtime.desktop.collectAsState()
+    val resumeCount by vm.resumeCount.collectAsState()
+
+    // The Activity context, captured before the language wrapper replaces it.
+    val hostContext = LocalContext.current
+    val terminalHolder = remember { WebViewHolder() }
+    val desktopHolder = remember { WebViewHolder() }
+    // Drop the web pages when their Linux session ends.
+    LaunchedEffect(terminalEndpoint) { if (terminalEndpoint == null) terminalHolder.destroy() }
+    LaunchedEffect(desktop) { if (desktop !is DesktopState.Running) desktopHolder.destroy() }
 
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var detail by rememberSaveable { mutableStateOf<Detail?>(null) }
@@ -64,53 +80,65 @@ fun HamedOSApp(vm: MainViewModel) {
     }
 
     HamedOSTheme {
-        ProvideAppLanguage(language) {
-            Scaffold(
-                containerColor = HosColors.Background,
-                bottomBar = {
-                    if (detail == null) {
-                        BottomBar(selected = tab, onSelect = { tab = it })
-                    }
-                },
-            ) { padding ->
-                Box(
-                    Modifier
-                        .padding(padding)
-                        .fillMaxSize()
-                ) {
-                    when (detail) {
-                        Detail.TERMINAL -> TerminalScreen(
-                            state = state,
-                            simulated = runtime.isSimulated,
-                            logs = logs,
-                            onProbe = vm::runProbe,
-                            onClear = vm::clearLogs,
-                            onBack = { detail = null },
-                        )
-                        Detail.DESKTOP -> DesktopScreen(onBack = { detail = null })
-                        null -> when (tab) {
-                            Tab.HOME -> HomeScreen(
+        CompositionLocalProvider(LocalHostContext provides hostContext) {
+            ProvideAppLanguage(language) {
+                Scaffold(
+                    containerColor = HosColors.Background,
+                    bottomBar = {
+                        if (detail == null) {
+                            BottomBar(selected = tab, onSelect = { tab = it })
+                        }
+                    },
+                ) { padding ->
+                    Box(
+                        Modifier
+                            .padding(padding)
+                            .fillMaxSize()
+                    ) {
+                        when (detail) {
+                            Detail.TERMINAL -> TerminalScreen(
                                 state = state,
-                                engine = runtime.kind,
                                 simulated = runtime.isSimulated,
-                                onPrimaryAction = vm::onPrimaryAction,
-                                onToggleLanguage = vm::toggleLanguage,
-                                onOpenTerminal = { detail = Detail.TERMINAL },
-                                onOpenDesktop = { detail = Detail.DESKTOP },
-                                onOpenFiles = { tab = Tab.FILES },
-                                onOpenSettings = { tab = Tab.SETTINGS },
+                                logs = logs,
+                                endpoint = terminalEndpoint,
+                                holder = terminalHolder,
+                                onProbe = vm::runProbe,
+                                onClear = vm::clearLogs,
+                                onBack = { detail = null },
                             )
-                            Tab.APPS -> AppsScreen()
-                            Tab.FILES -> FilesScreen(vm.privateFolderPath)
-                            Tab.SETTINGS -> SettingsScreen(
-                                language = language,
-                                engine = runtime.kind,
-                                canSwitchEngine = state !is RuntimeState.Running && !state.isBusy,
-                                simulateFailure = simulateFailure,
-                                onLanguage = vm::setLanguage,
-                                onEngine = vm::selectEngine,
-                                onSimulateFailure = vm::setSimulateFailure,
+                            Detail.DESKTOP -> DesktopScreen(
+                                runtimeState = state,
+                                desktop = desktop,
+                                holder = desktopHolder,
+                                onStart = vm::startDesktop,
+                                onStop = vm::stopDesktop,
+                                onBack = { detail = null },
                             )
+                            null -> when (tab) {
+                                Tab.HOME -> HomeScreen(
+                                    state = state,
+                                    engine = runtime.kind,
+                                    simulated = runtime.isSimulated,
+                                    onPrimaryAction = vm::onPrimaryAction,
+                                    onToggleLanguage = vm::toggleLanguage,
+                                    onOpenTerminal = { detail = Detail.TERMINAL },
+                                    onOpenDesktop = { detail = Detail.DESKTOP },
+                                    onOpenFiles = { tab = Tab.FILES },
+                                    onOpenSettings = { tab = Tab.SETTINGS },
+                                )
+                                Tab.APPS -> AppsScreen()
+                                Tab.FILES -> FilesScreen(vm.linuxHomePath, vm.rootfsPath)
+                                Tab.SETTINGS -> SettingsScreen(
+                                    language = language,
+                                    engine = runtime.kind,
+                                    canSwitchEngine = state !is RuntimeState.Running && !state.isBusy,
+                                    simulateFailure = simulateFailure,
+                                    onLanguage = vm::setLanguage,
+                                    onEngine = vm::selectEngine,
+                                    onSimulateFailure = vm::setSimulateFailure,
+                                    resumeCount = resumeCount,
+                                )
+                            }
                         }
                     }
                 }

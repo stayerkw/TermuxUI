@@ -30,7 +30,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _simulateFailure = MutableStateFlow(container.mockRuntime.simulateStartFailure)
     val simulateFailure: StateFlow<Boolean> = _simulateFailure.asStateFlow()
 
-    val privateFolderPath: String = container.shellWorkDir.absolutePath
+    val linuxHomePath: String = container.paths.home.absolutePath
+    val rootfsPath: String = container.paths.rootfs.absolutePath
+
+    private val _resumeCount = MutableStateFlow(0)
+    /** Changes each time the app returns to the foreground (re-check settings). */
+    val resumeCount: StateFlow<Int> = _resumeCount.asStateFlow()
 
     init {
         refreshStatus()
@@ -38,6 +43,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Re-read the real state (e.g. when the app comes back to the foreground). */
     fun refreshStatus() {
+        _resumeCount.value++
         viewModelScope.launch { _runtime.value.getStatus() }
     }
 
@@ -51,15 +57,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 RuntimeState.NotInstalled -> rt.install()
                 RuntimeState.Stopped -> rt.start()
                 is RuntimeState.Running -> rt.stop()
-                is RuntimeState.Error -> when (state.code) {
-                    ErrorCode.NOT_INSTALLED,
-                    ErrorCode.INSTALL_FAILED,
-                    ErrorCode.SHELL_MISSING -> rt.install()
-                    else -> rt.start()
-                }
+                is RuntimeState.Error ->
+                    if (state.code in INSTALL_ERRORS) rt.install() else rt.start()
                 else -> Unit
             }
         }
+    }
+
+    fun startDesktop() {
+        viewModelScope.launch { _runtime.value.startDesktop() }
+    }
+
+    fun stopDesktop() {
+        viewModelScope.launch { _runtime.value.stopDesktop() }
     }
 
     fun runProbe(probe: Probe) {
@@ -93,5 +103,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setSimulateFailure(enabled: Boolean) {
         container.mockRuntime.simulateStartFailure = enabled
         _simulateFailure.value = enabled
+    }
+
+    private companion object {
+        val INSTALL_ERRORS = setOf(
+            ErrorCode.NOT_INSTALLED,
+            ErrorCode.INSTALL_FAILED,
+            ErrorCode.SHELL_MISSING,
+            ErrorCode.ROOTFS_UNAVAILABLE,
+            ErrorCode.DOWNLOAD_FAILED,
+            ErrorCode.CHECKSUM_MISMATCH,
+            ErrorCode.NO_SPACE,
+            ErrorCode.PROOT_MISSING,
+            ErrorCode.UNSUPPORTED_DEVICE,
+        )
     }
 }
