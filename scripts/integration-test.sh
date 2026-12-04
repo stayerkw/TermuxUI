@@ -54,12 +54,15 @@ curl -fsS http://127.0.0.1:6080/vnc.html -o "$BASE/vnc.html"
 grep -qi "noVNC" "$BASE/vnc.html" || { echo "noVNC page missing"; exit 1; }
 echo "noVNC page OK"
 sleep 10
-pgrep -fa "xfce4-session|xfwm4|xfce4-panel" || { echo "XFCE not running"; run -- 'tail -n 40 /tmp/hamedos/xfce.log'; exit 1; }
-echo "XFCE OK"
+pgrep -fa "xfce4-session|xfwm4|xfce4-panel|xfdesktop" || true
+for part in xfce4-session xfwm4 xfce4-panel; do
+  pgrep -f "$part" >/dev/null || { echo "XFCE part not running: $part"; run -- 'tail -n 40 /tmp/hamedos/xfce.log'; cat "$BASE/desktop.log"; exit 1; }
+done
+echo "XFCE OK (session, window manager, panel)"
 
 if [ -n "${HOS_SCREENS_DIR:-}" ]; then
   echo "== browser view (phone-sized)"
-  python3 "$(dirname "$0")/screens.py" "$TOKEN" abcd1234 "$HOS_SCREENS_DIR" || { echo "terminal shows no text"; FAILED_VIEW=1; }
+  python3 "$(dirname "$0")/screens.py" "$TOKEN" abcd1234 "$HOS_SCREENS_DIR" || { echo "browser view check failed"; FAILED_VIEW=1; }
   run -- 'tail -n 30 /tmp/hamedos/xfce.log; tail -n 15 /tmp/hamedos/xvnc.log' || true
 fi
 
