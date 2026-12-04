@@ -129,4 +129,15 @@
     <string name="logs_copied">تم نسخ السجل — الصقه في المحادثة</string>
     <string name="logs_hint">إذا لم يعمل شيء، اضغط «نسخ» وأرسل النص.</string>
     <string name="terminal_paste">لصق</string>
+    <string name="update_title">تحديث التطبيق</string>
+    <string name="update_idle">لم يتم الفحص بعد.</string>
+    <string name="update_checking">جارٍ الفحص في GitHub…</string>
+    <string name="update_latest">لديك أحدث نسخة.</string>
+    <string name="update_available">الإصدار الجديد %1$s جاهز — اضغط للتثبيت</string>
+    <string name="update_downloading">جارٍ تنزيل التحديث… %1$d%%</string>
+    <string name="update_ready">تم تنزيل التحديث — اضغط للتثبيت</string>
+    <string name="update_failed">تعذّر التحديث: %1$s</string>
+    <string name="update_check">افحص الآن</string>
+    <string name="update_install">تثبيت</string>
+    <string name="update_hint">كل تعديل يُرفع إلى GitHub (ومنها تعديلات Claude Code من الطرفية) يبني نسخة جديدة. في الطرفية، الأمر hamedos-update-app يثبّتها. Android يطلب موافقتك على كل تثبيت.</string>
 </resources>

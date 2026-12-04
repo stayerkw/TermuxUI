@@ -22,8 +22,10 @@ android {
         // programs it runs keep the classic exec/network behaviour that newer
         // target levels remove. Sideloaded only (not for Google Play).
         targetSdk = 28
-        versionCode = 5
-        versionName = "0.2.3"
+        // CI passes -Phos.versionCode=<run number> so every build can update the
+        // previous one from inside the app (Settings → App update).
+        versionCode = (project.findProperty("hos.versionCode") as String?)?.toIntOrNull() ?: 5
+        versionName = "0.3.0"
 
         // Phones only: the S25 Ultra and other 64-bit ARM devices.
         ndk { abiFilters += "arm64-v8a" }
@@ -31,6 +33,10 @@ android {
         buildConfigField("String", "ROOTFS_VERSION", "\"$rootfsVersion\"")
         buildConfigField("String", "ROOTFS_URL", "\"$rootfsUrl\"")
         buildConfigField("String", "ROOTFS_SHA256", "\"$rootfsSha256\"")
+        buildConfigField(
+            "String", "UPDATE_URL",
+            "\"https://github.com/stayerkw/TermuxUI/releases/download/hamedos-latest/\"",
+        )
     }
 
     // proot, its loader and libtalloc ship as native files and must be

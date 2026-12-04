@@ -42,6 +42,7 @@ import com.hamed.hamedos.ui.HosCard
 import com.hamed.hamedos.ui.LocalHostContext
 import com.hamed.hamedos.ui.theme.HosColors
 import com.hamed.hamedos.ui.theme.HosDimens
+import com.hamed.hamedos.update.AppUpdater
 
 @Composable
 fun SettingsScreen(
@@ -54,6 +55,9 @@ fun SettingsScreen(
     onSimulateFailure: (Boolean) -> Unit,
     resumeCount: Int,
     onOpenLogs: () -> Unit,
+    updateState: AppUpdater.State,
+    onCheckUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -121,6 +125,36 @@ fun SettingsScreen(
                     ),
                 )
             }
+        }
+
+        HosCard {
+            SectionTitle(stringResource(R.string.update_title))
+            Text(
+                stringResource(R.string.settings_version, BuildConfig.VERSION_NAME) + " (" + BuildConfig.VERSION_CODE + ")",
+                color = HosColors.TextSecondary,
+                fontSize = 13.sp,
+            )
+            val (line, color) = when (updateState) {
+                AppUpdater.State.Idle -> stringResource(R.string.update_idle) to HosColors.TextSecondary
+                AppUpdater.State.Checking -> stringResource(R.string.update_checking) to HosColors.TextSecondary
+                AppUpdater.State.UpToDate -> stringResource(R.string.update_latest) to HosColors.Success
+                is AppUpdater.State.Available -> stringResource(R.string.update_available, updateState.info.versionName) to HosColors.Primary
+                is AppUpdater.State.Downloading -> stringResource(R.string.update_downloading, (updateState.progress * 100).toInt()) to HosColors.Primary
+                is AppUpdater.State.ReadyToInstall -> stringResource(R.string.update_ready) to HosColors.Primary
+                is AppUpdater.State.Failed -> stringResource(R.string.update_failed, updateState.message) to HosColors.Error
+            }
+            Text(line, color = color, fontSize = 13.sp)
+            Row {
+                TextButton(onClick = onCheckUpdate, modifier = Modifier.heightIn(min = HosDimens.TouchMin)) {
+                    Text(stringResource(R.string.update_check), color = HosColors.Primary)
+                }
+                if (updateState is AppUpdater.State.Available || updateState is AppUpdater.State.ReadyToInstall) {
+                    TextButton(onClick = onInstallUpdate, modifier = Modifier.heightIn(min = HosDimens.TouchMin)) {
+                        Text(stringResource(R.string.update_install), color = HosColors.Primary)
+                    }
+                }
+            }
+            Text(stringResource(R.string.update_hint), color = HosColors.TextSecondary, fontSize = 12.sp, lineHeight = 18.sp)
         }
 
         HosCard {

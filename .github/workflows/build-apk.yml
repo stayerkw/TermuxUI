@@ -46,16 +46,18 @@ jobs:
             echo "::warning::rootfs-v${VERSION} is not published yet; this APK cannot install Debian until it is rebuilt."
           fi
           echo "ROOTFS_SHA=$SHA" >> "$GITHUB_ENV"
+          # Always increasing, so the in-app updater can install each new build.
+          echo "VERSION_CODE=$(( ${{ github.run_number }} + 100 ))" >> "$GITHUB_ENV"
           echo "rootfs-v${VERSION} sha256=${SHA:-<none>}"
 
       - name: Unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest -Phos.rootfsSha256="$ROOTFS_SHA"
+        run: ./gradlew --no-daemon testDebugUnitTest -Phos.rootfsSha256="$ROOTFS_SHA" -Phos.versionCode="$VERSION_CODE"
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug -Phos.rootfsSha256="$ROOTFS_SHA"
+        run: ./gradlew --no-daemon assembleDebug -Phos.rootfsSha256="$ROOTFS_SHA" -Phos.versionCode="$VERSION_CODE"
 
       - name: Lint (debug)
-        run: ./gradlew --no-daemon lintDebug -Phos.rootfsSha256="$ROOTFS_SHA"
+        run: ./gradlew --no-daemon lintDebug -Phos.rootfsSha256="$ROOTFS_SHA" -Phos.versionCode="$VERSION_CODE"
         continue-on-error: true
 
       - name: Check APK contents
@@ -70,6 +72,10 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           sha256sum "$APK" > "$APK.sha256"
           echo "APK=$APK" >> "$GITHUB_ENV"
+          # Read by the app's updater: newest build, its file and checksum.
+          printf '{"versionCode":%s,"versionName":"%s","apk":"%s","sha256":"%s","commit":"%s"}\n' \
+            "$VERSION_CODE" "$VERSION-debug" "$APK" "$(cut -d' ' -f1 "$APK.sha256")" "$(git rev-parse --short HEAD)" > version.json
+          cat version.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -93,7 +99,7 @@ jobs:
         run: |
           if [ -n "$ROOTFS_SHA" ]; then ROOTFS_NOTE="Debian rootfs مثبّت البصمة: ${ROOTFS_SHA:0:16}…"; else ROOTFS_NOTE="تنبيه: نسخة Debian لم تُنشر بعد وقت هذا البناء."; fi
           gh release delete hamedos-latest --yes --cleanup-tag || true
-          gh release create hamedos-latest "$APK" "$APK.sha256" \
+          gh release create hamedos-latest "$APK" "$APK.sha256" version.json \
             --prerelease \
             --target "$(git rev-parse HEAD)" \
             --title "HamedOS Launcher — آخر بناء تجريبي" \

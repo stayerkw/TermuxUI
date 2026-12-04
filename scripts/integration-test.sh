@@ -52,6 +52,7 @@ echo "terminal page OK (auth enforced)"
 
 echo "== links open in the phone browser (xdg-open bridge)"
 run -- 'xdg-open https://example.com/hamedos-test && ls /tmp/hamedos/open/*.url && cat /tmp/hamedos/open/*.url && rm -f /tmp/hamedos/open/*.url'
+run -- 'hamedos-update-app && grep -qx update-app /tmp/hamedos/open/*.action && rm -f /tmp/hamedos/open/*.action && echo "update request OK"'
 
 echo "== desktop"
 # Same split as the app: X server as fake root, XFCE as the real user.

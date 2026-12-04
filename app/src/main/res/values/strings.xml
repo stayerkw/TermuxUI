@@ -149,4 +149,15 @@
     <string name="logs_copied">Log copied — paste it in the chat</string>
     <string name="logs_hint">If something does not work, tap Copy and send the text.</string>
     <string name="terminal_paste">Paste</string>
+    <string name="update_title">App update</string>
+    <string name="update_idle">Not checked yet.</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_latest">You have the latest build.</string>
+    <string name="update_available">New version %1$s is ready — tap to install</string>
+    <string name="update_downloading">Downloading update… %1$d%%</string>
+    <string name="update_ready">Update downloaded — tap to install</string>
+    <string name="update_failed">Could not update: %1$s</string>
+    <string name="update_check">Check now</string>
+    <string name="update_install">Install</string>
+    <string name="update_hint">Each change pushed to GitHub (also by Claude Code from the terminal) builds a new version. In the terminal, hamedos-update-app installs it. Android asks you to confirm every install.</string>
 </resources>

@@ -22,6 +22,21 @@ Debian, on the phone itself.
   version breaks installs from older APKs.
 - Never commit a release signing key. `app/hamedos-debug.keystore` is debug-only.
 
+## Working from inside HamedOS (on the phone)
+- `hamedos-dev` prepares this repo at `/root/HamedOS` (GitHub CLI + sign-in) — then `cd /root/HamedOS && claude`.
+- You run as (fake) root in Debian: you may `apt install`, edit configs and the
+  scripts in `/usr/local/bin` directly; those changes take effect immediately.
+  Files you change there are **kept** across app updates (see `OverlaySync.kt`).
+  To make a Linux-side fix permanent for every install, also change it in
+  `rootfs/app-assets/overlay/` in this repo and push.
+- App (Kotlin) changes cannot be built on the phone: commit, push to
+  `hamedos-foundation`, then run `hamedos-update-app --wait` — it waits for the
+  GitHub build and asks the app to install it (Hamed confirms on screen).
+  The update restarts Linux; resume with `claude --continue`.
+- `xdg-open URL` / `$BROWSER` open links in the phone's browser.
+- Before telling Hamed something works, check the GitHub Actions runs
+  (`gh run list -R stayerkw/TermuxUI`) — build, tests and the proot integration test.
+
 ## Code rules
 - Screens never run commands. Everything goes through `runtime/LinuxRuntime.kt`.
 - No free-text from the UI to a shell outside the real terminal (ttyd).

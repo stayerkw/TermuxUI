@@ -43,13 +43,52 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Changes each time the app returns to the foreground (re-check settings). */
     val resumeCount: StateFlow<Int> = _resumeCount.asStateFlow()
 
+    val updater = com.hamed.hamedos.update.AppUpdater(application)
+    private var lastUpdateCheck = 0L
+
     init {
         refreshStatus()
+    }
+
+    /** Checks GitHub for a newer build (at most every 15 minutes unless forced). */
+    fun checkForUpdate(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastUpdateCheck < 15 * 60_000) return
+        lastUpdateCheck = now
+        viewModelScope.launch { updater.check() }
+    }
+
+    fun installUpdate() {
+        val s = updater.state.value
+        viewModelScope.launch {
+            when (s) {
+                is com.hamed.hamedos.update.AppUpdater.State.Available -> updater.downloadAndInstall(s.info)
+                is com.hamed.hamedos.update.AppUpdater.State.ReadyToInstall -> updater.installDownloaded()
+                else -> {
+                    val r = updater.check()
+                    if (r is com.hamed.hamedos.update.AppUpdater.State.Available) updater.downloadAndInstall(r.info)
+                }
+            }
+        }
+    }
+
+    /** Requests from Linux (hamedos-update-app). */
+    fun handleLinuxAction(action: String) {
+        when (action) {
+            "update-app" -> {
+                lastUpdateCheck = System.currentTimeMillis()
+                viewModelScope.launch {
+                    val r = updater.check()
+                    if (r is com.hamed.hamedos.update.AppUpdater.State.Available) updater.downloadAndInstall(r.info)
+                }
+            }
+        }
     }
 
     /** Re-read the real state (e.g. when the app comes back to the foreground). */
     fun refreshStatus() {
         _resumeCount.value++
+        if (_resumeCount.value > 1) checkForUpdate()
         viewModelScope.launch { _runtime.value.getStatus() }
     }
 

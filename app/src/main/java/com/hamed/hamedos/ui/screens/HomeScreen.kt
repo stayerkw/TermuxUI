@@ -40,6 +40,7 @@ import com.hamed.hamedos.ui.HosCard
 import com.hamed.hamedos.ui.QuickTile
 import com.hamed.hamedos.ui.theme.HosColors
 import com.hamed.hamedos.ui.theme.HosDimens
+import com.hamed.hamedos.update.AppUpdater
 
 @Composable
 fun HomeScreen(
@@ -52,6 +53,8 @@ fun HomeScreen(
     onOpenDesktop: () -> Unit,
     onOpenFiles: () -> Unit,
     onOpenSettings: () -> Unit,
+    updateState: AppUpdater.State,
+    onInstallUpdate: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -61,6 +64,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Header(onToggleLanguage)
+        UpdateBanner(updateState, onInstallUpdate)
         StatusCard(state, engine, simulated, onPrimaryAction)
 
         Text(
@@ -210,6 +214,31 @@ private fun StatePill(state: RuntimeState, simulated: Boolean) {
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             color = fg,
             fontSize = 12.sp,
+        )
+    }
+}
+
+/** Shown only when a newer build is available or being installed. */
+@Composable
+private fun UpdateBanner(state: AppUpdater.State, onInstall: () -> Unit) {
+    val text = when (state) {
+        is AppUpdater.State.Available -> stringResource(R.string.update_available, state.info.versionName)
+        is AppUpdater.State.Downloading -> stringResource(R.string.update_downloading, (state.progress * 100).toInt())
+        is AppUpdater.State.ReadyToInstall -> stringResource(R.string.update_ready)
+        else -> return
+    }
+    Surface(
+        onClick = onInstall,
+        color = HosColors.PrimaryMuted,
+        shape = RoundedCornerShape(HosDimens.RadiusCard),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text,
+            color = HosColors.TextPrimary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(16.dp),
         )
     }
 }

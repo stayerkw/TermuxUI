@@ -1,0 +1,15 @@
+#!/bin/bash
+# Ask the HamedOS app to download and install its newest build from GitHub.
+#   hamedos-update-app          update to the newest finished build
+#   hamedos-update-app --wait   first wait for the running GitHub build to finish
+set -e
+if [ "${1:-}" = "--wait" ] && command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+  run=$(gh run list -R stayerkw/TermuxUI --workflow build-apk.yml -L 1 --json databaseId -q '.[0].databaseId')
+  echo "Waiting for GitHub build $run ..."
+  gh run watch "$run" -R stayerkw/TermuxUI --exit-status
+fi
+dir=/tmp/hamedos/open
+mkdir -p "$dir"
+echo update-app > "$dir/.$$.tmp" && mv "$dir/.$$.tmp" "$dir/$(date +%s%N).action"
+echo "Asked HamedOS to update itself. Confirm the install on the phone screen."
+echo "(Linux restarts after the update; Claude Code can continue with: claude --continue)"

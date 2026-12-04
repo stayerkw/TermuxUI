@@ -65,6 +65,7 @@ fun HamedOSApp(vm: MainViewModel) {
     val terminalEndpoint by runtime.terminal.collectAsState()
     val desktop by runtime.desktop.collectAsState()
     val resumeCount by vm.resumeCount.collectAsState()
+    val updateState by vm.updater.state.collectAsState()
 
     // The Activity context, captured before the language wrapper replaces it.
     val hostContext = LocalContext.current
@@ -72,7 +73,10 @@ fun HamedOSApp(vm: MainViewModel) {
     val desktopHolder = remember { WebViewHolder("desktop", vm::addUiLog) }
     // Links from Linux (Claude Code sign-in, xdg-open) open in the phone's browser.
     LaunchedEffect(Unit) {
-        vm.urlRequests.collect { url -> openInBrowser(hostContext, url) }
+        vm.urlRequests.collect { url ->
+            if (url.startsWith("hamedos://")) vm.handleLinuxAction(url.removePrefix("hamedos://"))
+            else openInBrowser(hostContext, url)
+        }
     }
     // Drop the web pages when their Linux session ends.
     LaunchedEffect(terminalEndpoint) { if (terminalEndpoint == null) terminalHolder.destroy() }
@@ -138,6 +142,8 @@ fun HamedOSApp(vm: MainViewModel) {
                                     onOpenDesktop = { detail = Detail.DESKTOP },
                                     onOpenFiles = { tab = Tab.FILES },
                                     onOpenSettings = { tab = Tab.SETTINGS },
+                                    updateState = updateState,
+                                    onInstallUpdate = vm::installUpdate,
                                 )
                                 Tab.APPS -> AppsScreen()
                                 Tab.FILES -> FilesScreen(vm.linuxHomePath, vm.rootfsPath)
@@ -151,6 +157,9 @@ fun HamedOSApp(vm: MainViewModel) {
                                     onSimulateFailure = vm::setSimulateFailure,
                                     resumeCount = resumeCount,
                                     onOpenLogs = { detail = Detail.LOGS },
+                                    updateState = updateState,
+                                    onCheckUpdate = { vm.checkForUpdate(force = true) },
+                                    onInstallUpdate = vm::installUpdate,
                                 )
                             }
                         }

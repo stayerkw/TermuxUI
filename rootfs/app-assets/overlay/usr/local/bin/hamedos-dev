@@ -1,0 +1,32 @@
+#!/bin/bash
+# Prepares HamedOS's own source code inside HamedOS, so Claude Code can develop
+# and fix HamedOS from this terminal (repo stayerkw/TermuxUI, branch hamedos-foundation).
+set -e
+DIR=/root/HamedOS
+if ! command -v gh >/dev/null 2>&1; then
+  echo "== Installing GitHub CLI"
+  apt-get update -qq && apt-get install -y -qq gh
+fi
+if ! gh auth status >/dev/null 2>&1; then
+  echo "== Sign in to GitHub (account stayerkw)."
+  echo "   Copy the one-time code shown below; the GitHub page opens in the phone browser."
+  gh auth login --hostname github.com --git-protocol https --web
+fi
+gh auth setup-git
+if [ ! -d "$DIR/.git" ]; then
+  gh repo clone stayerkw/TermuxUI "$DIR" -- --branch hamedos-foundation
+fi
+cd "$DIR"
+git config user.name >/dev/null 2>&1 || git config user.name "stayerkw"
+git config user.email >/dev/null 2>&1 || git config user.email "stayerkw@users.noreply.github.com"
+git pull --ff-only || true
+cat <<'MSG'
+
+Ready. Develop HamedOS with Claude Code:
+  cd /root/HamedOS && claude
+
+- Linux changes (apt install, settings, /usr/local/bin scripts) work at once
+  and are kept when the app updates.
+- App changes: Claude pushes to GitHub -> the APK is built ->
+  hamedos-update-app --wait   installs it (confirm on screen).
+MSG

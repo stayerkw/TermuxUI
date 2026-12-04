@@ -129,7 +129,15 @@ class DebianProotRuntime(
         withContext(Dispatchers.IO) {
             cleanupLeftovers()
             runCatching { OverlaySync(context.assets, paths.rootfs).sync() }
-                .onSuccess { log.add(LogEntry.Level.INFO, "updated $it HamedOS files in Debian") }
+                .onSuccess { r ->
+                    when {
+                        r.disabled -> log.add(LogEntry.Level.INFO, "HamedOS file sync is off (/etc/hamedos/no-sync)")
+                        else -> log.add(LogEntry.Level.INFO, "updated ${r.updated} HamedOS files in Debian")
+                    }
+                    if (r.keptLocal.isNotEmpty()) {
+                        log.add(LogEntry.Level.INFO, "kept your changes: ${r.keptLocal.joinToString()}")
+                    }
+                }
                 .onFailure { log.add(LogEntry.Level.WARN, "could not update HamedOS files: ${it.message}") }
         }
         val token = randomToken(24)
@@ -338,14 +346,21 @@ class DebianProotRuntime(
         val dir = File(paths.guestRunDir, "open")
         urlWatcher = scope.launch {
             while (true) {
-                dir.listFiles { f -> f.isFile && f.name.endsWith(".url") }
+                dir.listFiles { f -> f.isFile && (f.name.endsWith(".url") || f.name.endsWith(".action")) }
                     ?.sortedBy { it.name }
                     ?.forEach { f ->
-                        val url = runCatching { f.readText().trim() }.getOrDefault("")
+                        val text = runCatching { f.readText().trim() }.getOrDefault("")
+                        val isAction = f.name.endsWith(".action")
                         f.delete()
-                        if ((url.startsWith("https://") || url.startsWith("http://")) && url.length < 8192) {
-                            log.add(LogEntry.Level.INFO, "opening link in browser: ${url.substringBefore('?')}")
-                            _urlRequests.tryEmit(url)
+                        when {
+                            isAction && text in ALLOWED_ACTIONS -> {
+                                log.add(LogEntry.Level.INFO, "action from Linux: $text")
+                                _urlRequests.tryEmit("hamedos://$text")
+                            }
+                            !isAction && (text.startsWith("https://") || text.startsWith("http://")) && text.length < 8192 -> {
+                                log.add(LogEntry.Level.INFO, "opening link in browser: ${text.substringBefore('?')}")
+                                _urlRequests.tryEmit(text)
+                            }
                         }
                     }
                 delay(700)
@@ -432,6 +447,8 @@ class DebianProotRuntime(
     }
 
     companion object {
+        /** Requests Linux may send to the app (see hamedos-update-app). */
+        val ALLOWED_ACTIONS = setOf("update-app")
         const val TERMINAL_PORT = 7681
         const val DESKTOP_PORT = 6080
     }
