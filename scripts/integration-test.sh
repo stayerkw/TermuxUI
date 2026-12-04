@@ -55,10 +55,10 @@ grep -qi "noVNC" "$BASE/vnc.html" || { echo "noVNC page missing"; exit 1; }
 echo "noVNC page OK"
 sleep 25
 pgrep -fa "xfce4-session|xfwm4|xfce4-panel|xfdesktop|xfconfd|xfsettingsd|dbus" || true
-for part in xfce4-session xfwm4 xfce4-panel; do
+for part in xfwm4 xfce4-panel xfdesktop; do
   pgrep -f "$part" >/dev/null || { echo "XFCE part not running: $part"; echo "--- xfce.log"; cat "$ROOTFS/tmp/hamedos/xfce.log"; echo "--- desktop.log"; cat "$BASE/desktop.log"; exit 1; }
 done
-echo "XFCE OK (session, window manager, panel)"
+echo "XFCE OK (window manager, panel, desktop)"
 
 if [ -n "${HOS_SCREENS_DIR:-}" ]; then
   echo "== browser view (phone-sized)"

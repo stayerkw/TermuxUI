@@ -39,8 +39,17 @@ else
   echo "[hamedos] D-Bus not answering"
 fi
 
-startxfce4 >"$RUN/xfce.log" 2>&1 &
-echo $! >> "$RUN/desktop.pids"
+# Start the XFCE parts directly instead of xfce4-session: under proot the session
+# manager waits forever for services it cannot activate, leaving a black screen.
+start() { "$@" >>"$RUN/xfce.log" 2>&1 & echo $! >> "$RUN/desktop.pids"; }
+XFCONFD="$(ls /usr/lib/*/xfce4/xfconf/xfconfd /usr/lib/xfce4/xfconf/xfconfd 2>/dev/null | head -n 1)"
+[ -n "$XFCONFD" ] && start "$XFCONFD"
+sleep 1
+start xfsettingsd --no-daemon
+start xfwm4 --compositor=off
+sleep 1
+start xfce4-panel
+start xfdesktop
 
 websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >"$RUN/websockify.log" 2>&1 &
 echo $! >> "$RUN/desktop.pids"
@@ -49,14 +58,14 @@ echo "[hamedos] desktop ready"
 
 # Report what actually runs, so problems show up in the app's log screen.
 sleep 8
-for p in Xvnc xfce4-session xfwm4 xfce4-panel xfdesktop websockify; do
+for p in Xvnc xfconfd xfsettingsd xfwm4 xfce4-panel xfdesktop websockify; do
   if pgrep -x "$p" >/dev/null 2>&1 || pgrep -f "$p" >/dev/null 2>&1; then
     echo "[hamedos] running: $p"
   else
     echo "[hamedos] NOT running: $p"
   fi
 done
-if ! pgrep -f xfce4-session >/dev/null 2>&1; then
+if ! pgrep -f xfce4-panel >/dev/null 2>&1; then
   echo "[hamedos] XFCE log:"; tail -n 40 "$RUN/xfce.log" | sed 's/^/[xfce] /'
 fi
 wait
