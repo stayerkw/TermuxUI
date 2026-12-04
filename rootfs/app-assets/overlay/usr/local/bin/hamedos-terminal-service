@@ -4,6 +4,8 @@
 # rendererType=dom: plain HTML text rendering, which works in every Android WebView.
 set -u
 mkdir -p /tmp/hamedos
+# Create the shared session now, so the desktop terminal can join it at once.
+/usr/local/bin/hamedos-shell --prepare && echo "[hamedos] tmux session ready" || echo "[hamedos] tmux session not ready"
 echo "[hamedos] terminal service starting (ttyd $(ttyd --version 2>/dev/null | awk '{print $3}'))"
 exec ttyd --interface 127.0.0.1 --port 7681 --writable \
   --credential "hamedos:${HOS_TOKEN:?HOS_TOKEN missing}" \

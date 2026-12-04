@@ -42,7 +42,7 @@ run -- 'bash -ic "echo interactive PATH=\$PATH" 2>/dev/null'
 
 echo "== terminal service"
 TOKEN=testtoken123
-run HOS_TOKEN=$TOKEN -- 'exec /usr/local/bin/hamedos-terminal-service' > "$BASE/terminal.log" 2>&1 &
+run HOS_TOKEN=$TOKEN HOS_REAL_UID=$(id -u) HOS_REAL_GID=$(id -g) -- 'exec /usr/local/bin/hamedos-terminal-service' > "$BASE/terminal.log" 2>&1 &
 wait_port 7681 60 || { cat "$BASE/terminal.log"; exit 1; }
 code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7681/)
 [ "$code" = "401" ] || { echo "expected 401 without password, got $code"; exit 1; }
@@ -72,6 +72,13 @@ for part in xfwm4 xfce4-panel xfdesktop; do
   pgrep -f "$part" >/dev/null || { echo "XFCE part not running: $part"; echo "--- xfce.log"; cat "$ROOTFS/tmp/hamedos/xfce.log"; echo "--- desktop.log"; cat "$BASE/desktop.log"; exit 1; }
 done
 echo "XFCE OK (window manager, panel, desktop)"
+
+echo "== desktop terminal joins the root session"
+ROOT_FLAG=()
+run -- 'tmux -S /tmp/hamedos/tmux.sock list-sessions' || { echo "real user cannot reach the root tmux session"; cat "$BASE/terminal.log"; exit 1; }
+ROOT_FLAG=(-0)
+pgrep -fa "xfce4-terminal" >/dev/null || { echo "HamedOS terminal window not open"; tail -n 30 "$ROOTFS/tmp/hamedos/xfce.log"; exit 1; }
+echo "desktop terminal OK"
 
 if [ -n "${HOS_SCREENS_DIR:-}" ]; then
   echo "== browser view (phone-sized)"

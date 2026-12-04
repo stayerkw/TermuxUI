@@ -143,7 +143,16 @@ class DebianProotRuntime(
         val token = randomToken(24)
         val launched = withContext(Dispatchers.IO) {
             runCatching {
-                launch("exec /usr/local/bin/hamedos-terminal-service", mapOf("HOS_TOKEN" to token), "terminal")
+                launch(
+                    "exec /usr/local/bin/hamedos-terminal-service",
+                    mapOf(
+                        "HOS_TOKEN" to token,
+                        // Lets the desktop (real app user) join the root tmux session.
+                        "HOS_REAL_UID" to android.system.Os.getuid().toString(),
+                        "HOS_REAL_GID" to android.system.Os.getgid().toString(),
+                    ),
+                    "terminal",
+                )
             }
         }.getOrElse { e ->
             log.add(LogEntry.Level.ERROR, "proot did not start: ${e.message}")

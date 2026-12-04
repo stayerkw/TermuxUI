@@ -19,7 +19,14 @@ class AppSettings(context: Context) {
             ?: RuntimeKind.DEBIAN_PROOT
         set(value) = prefs.edit().putString(KEY_ENGINE, value.name).apply()
 
+    /** Open the Linux desktop right after Linux starts (desktop-first). */
+    var desktopOnStart: Boolean
+        get() = prefs.getBoolean(KEY_DESKTOP_ON_START, true)
+        set(value) = prefs.edit().putBoolean(KEY_DESKTOP_ON_START, value).apply()
+
     private companion object {
+        const val KEY_DESKTOP_ON_START = "desktop_on_start"
+
         const val KEY_LANGUAGE = "language"
         const val KEY_ENGINE = "engine_v2" // v2: Debian became the default
     }

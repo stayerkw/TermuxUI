@@ -81,9 +81,14 @@ fun HamedOSApp(vm: MainViewModel) {
     // Drop the web pages when their Linux session ends.
     LaunchedEffect(terminalEndpoint) { if (terminalEndpoint == null) terminalHolder.destroy() }
     LaunchedEffect(desktop) { if (desktop !is DesktopState.Running) desktopHolder.destroy() }
+    val desktopOnStart by vm.desktopOnStart.collectAsState()
 
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var detail by rememberSaveable { mutableStateOf<Detail?>(null) }
+    // Desktop-first: show the desktop as soon as it is ready after starting.
+    LaunchedEffect(desktop) {
+        if (desktop is DesktopState.Running && vm.consumeOpenDesktop()) detail = Detail.DESKTOP
+    }
 
     BackHandler(enabled = detail != null || tab != Tab.HOME) {
         if (detail != null) detail = null else tab = Tab.HOME
@@ -156,6 +161,8 @@ fun HamedOSApp(vm: MainViewModel) {
                                     onEngine = vm::selectEngine,
                                     onSimulateFailure = vm::setSimulateFailure,
                                     resumeCount = resumeCount,
+                                    desktopOnStart = desktopOnStart,
+                                    onDesktopOnStart = vm::setDesktopOnStart,
                                     onOpenLogs = { detail = Detail.LOGS },
                                     updateState = updateState,
                                     onCheckUpdate = { vm.checkForUpdate(force = true) },

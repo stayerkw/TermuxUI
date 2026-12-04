@@ -49,8 +49,14 @@ start xfwm4 --compositor=off
 sleep 1
 start xfce4-panel
 start xfdesktop
+sleep 2
+hamedos-desktop-setup >>"$RUN/xfce.log" 2>&1 || true
 
-websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >"$RUN/websockify.log" 2>&1 &
+# Open the HamedOS terminal (same session as the web terminal, Arabic shown
+# correctly by VTE) so the desktop is ready for Claude Code.
+start xfce4-terminal --maximize --title "HamedOS" --command /usr/local/bin/hamedos-root-terminal
+
+PYTHONUNBUFFERED=1 websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >"$RUN/websockify.log" 2>&1 &
 echo $! >> "$RUN/desktop.pids"
 
 echo "[hamedos] desktop ready"

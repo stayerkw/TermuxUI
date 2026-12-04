@@ -162,4 +162,5 @@
     <string name="update_hint">Each change pushed to GitHub (also by Claude Code from the terminal) builds a new version. In the terminal, hamedos-update-app installs it. Android asks you to confirm every install.</string>
     <string name="terminal_read">Read</string>
     <string name="terminal_back_to_terminal">Terminal</string>
+    <string name="settings_desktop_on_start">Open the desktop when Linux starts</string>
 </resources>

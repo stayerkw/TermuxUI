@@ -1,0 +1,7 @@
+#!/bin/bash
+# Desktop side: attach to the same root tmux session as the web terminal.
+# (The desktop runs as the real app user; the session runs as root, so apt,
+#  Claude Code and everything else keep full rights.)
+SOCK=/tmp/hamedos/tmux.sock
+for _ in $(seq 1 50); do [ -S "$SOCK" ] && break; sleep 0.2; done
+exec tmux -S "$SOCK" attach -t main

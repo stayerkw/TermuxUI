@@ -57,7 +57,12 @@ class WebViewHolder(private val name: String, private val logger: (String) -> Un
             settings.textZoom = 100
             isFocusable = true
             isFocusableInTouchMode = true
-            webViewClient = LocalOnlyClient(endpoint) { logger("[$name] $it") }
+            webViewClient = LocalOnlyClient(endpoint, { logger("[$name] $it") }) { v ->
+                if (name == "desktop") {
+                    // Report what the desktop viewer shows, to diagnose blank screens.
+                    for (delayMs in longArrayOf(5000, 15000)) v.postDelayed({ probeDesktop(v) }, delayMs)
+                }
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onConsoleMessage(message: ConsoleMessage): Boolean {
                     if (message.messageLevel() != ConsoleMessage.MessageLevel.LOG &&
@@ -119,6 +124,23 @@ class WebViewHolder(private val name: String, private val logger: (String) -> Un
         }
     }
 
+    private fun probeDesktop(v: WebView) {
+        val js = """
+            (function(){
+              var st = document.getElementById('noVNC_status');
+              var c = document.querySelector('#noVNC_container canvas') || document.querySelector('canvas');
+              var conn = document.documentElement.className;
+              return JSON.stringify({
+                status: st ? st.textContent : null,
+                classes: conn,
+                canvas: c ? (c.width + 'x' + c.height + ' shown ' + c.clientWidth + 'x' + c.clientHeight) : 'none',
+                window: innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio
+              });
+            })()
+        """.trimIndent()
+        v.evaluateJavascript(js) { r -> logger("[$name] viewer state $r") }
+    }
+
     fun reload() { view?.reload() }
 
     fun destroy() {
@@ -136,6 +158,7 @@ class WebViewHolder(private val name: String, private val logger: (String) -> Un
 private class LocalOnlyClient(
     private val endpoint: WebEndpoint,
     private val log: (String) -> Unit,
+    private val onLoaded: (WebView) -> Unit = {},
 ) : WebViewClient() {
     private var authAttempts = 0
 
@@ -164,6 +187,7 @@ private class LocalOnlyClient(
 
     override fun onPageFinished(view: WebView, url: String) {
         log("page loaded")
+        onLoaded(view)
     }
 
     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

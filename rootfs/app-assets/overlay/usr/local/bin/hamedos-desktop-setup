@@ -1,0 +1,30 @@
+#!/bin/bash
+# HamedOS look for XFCE (run by hamedos-desktop; safe to run again).
+# Edit freely from Claude Code: changes here are kept across app updates.
+q() { xfconf-query "$@" >/dev/null 2>&1 || true; }
+
+# Wallpaper: HamedOS logo centred on the HamedOS background colour #0B1014.
+bases="$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$' | sed 's|/last-image$||')"
+for mon in monitorVNC-0 monitor0 monitorscreen; do bases="$bases /backdrop/screen0/$mon/workspace0"; done
+for base in $bases; do
+  q -c xfce4-desktop -p "$base/last-image" -n -t string -s /usr/share/backgrounds/hamedos/hamedos-logo.png
+  q -c xfce4-desktop -p "$base/image-style" -n -t int -s 1
+  q -c xfce4-desktop -p "$base/color-style" -n -t int -s 0
+  q -c xfce4-desktop -p "$base/rgba1" -n -t double -t double -t double -t double -s 0.043 -s 0.063 -s 0.078 -s 1
+done
+
+# Dark theme, readable fonts; Arabic falls back to Noto Sans Arabic.
+q -c xsettings -p /Net/ThemeName -n -t string -s Adwaita-dark
+q -c xsettings -p /Gtk/FontName -n -t string -s "Noto Sans 11"
+q -c xsettings -p /Gtk/MonospaceFontName -n -t string -s "Noto Sans Mono 12"
+q -c xfwm4 -p /general/theme -n -t string -s Default
+q -c xfwm4 -p /general/use_compositing -n -t bool -s false
+
+# Terminal: dark HamedOS colours, larger font.
+q -c xfce4-terminal -p /font-name -n -t string -s "Noto Sans Mono 13"
+q -c xfce4-terminal -p /font-use-system -n -t bool -s false
+q -c xfce4-terminal -p /color-background -n -t string -s "#0B1014"
+q -c xfce4-terminal -p /color-foreground -n -t string -s "#F2F6F7"
+q -c xfce4-terminal -p /color-cursor -n -t string -s "#25C7B7"
+q -c xfce4-terminal -p /misc-menubar-default -n -t bool -s false
+xfdesktop --reload >/dev/null 2>&1 || true

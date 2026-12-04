@@ -142,4 +142,5 @@
     <string name="update_hint">كل تعديل يُرفع إلى GitHub (ومنها تعديلات Claude Code من الطرفية) يبني نسخة جديدة. في الطرفية، الأمر hamedos-update-app يثبّتها. Android يطلب موافقتك على كل تثبيت.</string>
     <string name="terminal_read">قراءة</string>
     <string name="terminal_back_to_terminal">الطرفية</string>
+    <string name="settings_desktop_on_start">افتح سطح المكتب عند تشغيل Linux</string>
 </resources>

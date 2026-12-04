@@ -54,6 +54,8 @@ fun SettingsScreen(
     onEngine: (RuntimeKind) -> Unit,
     onSimulateFailure: (Boolean) -> Unit,
     resumeCount: Int,
+    desktopOnStart: Boolean,
+    onDesktopOnStart: (Boolean) -> Unit,
     onOpenLogs: () -> Unit,
     updateState: AppUpdater.State,
     onCheckUpdate: () -> Unit,
@@ -94,6 +96,29 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_engine_locked), color = HosColors.Warning, fontSize = 12.sp)
             }
             Text(engineNote(engine), color = HosColors.TextSecondary, fontSize = 12.sp, lineHeight = 18.sp)
+
+            if (engine == RuntimeKind.DEBIAN_PROOT) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = HosDimens.TouchMin)
+                        .toggleable(value = desktopOnStart, role = Role.Switch, onValueChange = onDesktopOnStart),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.settings_desktop_on_start),
+                        color = HosColors.TextPrimary,
+                        fontSize = 14.sp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Switch(
+                        checked = desktopOnStart,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(checkedThumbColor = HosColors.Background, checkedTrackColor = HosColors.Primary),
+                    )
+                }
+            }
 
             val switchEnabled = engine == RuntimeKind.MOCK
             Row(

@@ -100,16 +100,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             when (state) {
                 RuntimeState.NotInstalled -> rt.install()
-                RuntimeState.Stopped -> rt.start()
+                RuntimeState.Stopped -> startThenDesktop(rt)
                 is RuntimeState.Running -> rt.stop()
                 is RuntimeState.Error ->
-                    if (state.code in INSTALL_ERRORS) rt.install() else rt.start()
+                    if (state.code in INSTALL_ERRORS) rt.install() else startThenDesktop(rt)
                 else -> Unit
             }
         }
     }
 
+    private val _desktopOnStart = MutableStateFlow(container.settings.desktopOnStart)
+    val desktopOnStart: StateFlow<Boolean> = _desktopOnStart.asStateFlow()
+
+    fun setDesktopOnStart(enabled: Boolean) {
+        container.settings.desktopOnStart = enabled
+        _desktopOnStart.value = enabled
+    }
+
+    /** Set when the desktop was started for the user; the UI then opens it once. */
+    private var openDesktopWhenReady = false
+
+    fun consumeOpenDesktop(): Boolean = openDesktopWhenReady.also { openDesktopWhenReady = false }
+
+    /** Desktop-first: start Linux, then the desktop, then show it. */
+    private suspend fun startThenDesktop(rt: LinuxRuntime) {
+        val ok = rt.start().isSuccess
+        if (ok && rt.supportsDesktop && _desktopOnStart.value) {
+            openDesktopWhenReady = true
+            if (rt.startDesktop().isFailure) openDesktopWhenReady = false
+        }
+    }
+
     fun startDesktop() {
+        openDesktopWhenReady = true
         viewModelScope.launch { _runtime.value.startDesktop() }
     }
 
