@@ -89,7 +89,7 @@ class TarExtractor(private val root: File) {
                     if (Files.isSymbolicLink(target)) Files.delete(target)
                     Files.createDirectories(target)
                     checkInside(target)
-                    dirModes += target to (mode or 0x1C0) // owner rwx
+                    dirModes.add(target to (mode or 0x1C0)) // owner rwx
                 }
                 '2' -> {
                     prepareParent(target)
@@ -127,7 +127,7 @@ class TarExtractor(private val root: File) {
         if (parent !in checkedDirs) {
             Files.createDirectories(parent)
             checkInside(parent)
-            checkedDirs += parent
+            checkedDirs.add(parent)
         }
     }
 
@@ -238,15 +238,15 @@ class TarExtractor(private val root: File) {
 
         private fun toPermissions(mode: Int): Set<PosixFilePermission> {
             val p = HashSet<PosixFilePermission>()
-            if (mode and 0x100 != 0) p += PosixFilePermission.OWNER_READ
-            if (mode and 0x80 != 0) p += PosixFilePermission.OWNER_WRITE
-            if (mode and 0x40 != 0) p += PosixFilePermission.OWNER_EXECUTE
-            if (mode and 0x20 != 0) p += PosixFilePermission.GROUP_READ
-            if (mode and 0x10 != 0) p += PosixFilePermission.GROUP_WRITE
-            if (mode and 0x8 != 0) p += PosixFilePermission.GROUP_EXECUTE
-            if (mode and 0x4 != 0) p += PosixFilePermission.OTHERS_READ
-            if (mode and 0x2 != 0) p += PosixFilePermission.OTHERS_WRITE
-            if (mode and 0x1 != 0) p += PosixFilePermission.OTHERS_EXECUTE
+            if (mode and 0x100 != 0) p.add(PosixFilePermission.OWNER_READ)
+            if (mode and 0x80 != 0) p.add(PosixFilePermission.OWNER_WRITE)
+            if (mode and 0x40 != 0) p.add(PosixFilePermission.OWNER_EXECUTE)
+            if (mode and 0x20 != 0) p.add(PosixFilePermission.GROUP_READ)
+            if (mode and 0x10 != 0) p.add(PosixFilePermission.GROUP_WRITE)
+            if (mode and 0x8 != 0) p.add(PosixFilePermission.GROUP_EXECUTE)
+            if (mode and 0x4 != 0) p.add(PosixFilePermission.OTHERS_READ)
+            if (mode and 0x2 != 0) p.add(PosixFilePermission.OTHERS_WRITE)
+            if (mode and 0x1 != 0) p.add(PosixFilePermission.OTHERS_EXECUTE)
             return p
         }
     }
