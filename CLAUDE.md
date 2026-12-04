@@ -34,6 +34,10 @@ Debian, on the phone itself.
   GitHub build and asks the app to install it (Hamed confirms on screen).
   The update restarts Linux; resume with `claude --continue`.
 - `xdg-open URL` / `$BROWSER` open links in the phone's browser.
+- The web terminal (xterm.js) cannot join Arabic letters or show them right-to-left,
+  so Arabic looks reversed there. Hamed reads your replies with the app's
+  «قراءة» button (Android renders them correctly). Keep replies in Arabic, short
+  paragraphs, and put commands/paths on their own lines.
 - Before telling Hamed something works, check the GitHub Actions runs
   (`gh run list -R stayerkw/TermuxUI`) — build, tests and the proot integration test.
 

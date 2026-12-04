@@ -27,6 +27,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -81,6 +89,7 @@ private fun WebTerminal(
     onOpenLogs: () -> Unit,
     onBack: () -> Unit,
 ) {
+    var reading by remember { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxSize()
@@ -88,6 +97,12 @@ private fun WebTerminal(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { HosTopBar(stringResource(R.string.terminal_title), onBack) }
+            TextButton(onClick = { reading = !reading }) {
+                Text(
+                    stringResource(if (reading) R.string.terminal_back_to_terminal else R.string.terminal_read),
+                    color = HosColors.Primary,
+                )
+            }
             TextButton(onClick = onOpenLogs) {
                 Text(stringResource(R.string.logs_title), color = HosColors.TextSecondary)
             }
@@ -95,14 +110,19 @@ private fun WebTerminal(
                 Text(stringResource(R.string.terminal_reload), color = HosColors.Primary)
             }
         }
-        LocalWebPage(
-            endpoint = endpoint,
-            holder = holder,
-            hostContext = host,
-            modifier = Modifier
+        Box(
+            Modifier
                 .weight(1f)
-                .fillMaxWidth(),
-        )
+                .fillMaxWidth()
+        ) {
+            LocalWebPage(
+                endpoint = endpoint,
+                holder = holder,
+                hostContext = host,
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (reading) ReadingPane(holder)
+        }
         // Keys that phone keyboards don't have. Always left-to-right.
         val keys = terminalKeys()
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -267,3 +287,49 @@ private fun probeLabel(probe: Probe): String = stringResource(
         Probe.UPTIME -> R.string.probe_uptime
     }
 )
+
+/**
+ * Easy-reading view of the terminal: Android draws the text, so Arabic is joined
+ * and right-to-left (xterm.js shows it reversed). Follows new output live.
+ */
+@Composable
+private fun ReadingPane(holder: WebViewHolder) {
+    var lines by remember { mutableStateOf(emptyList<String>()) }
+    val listState = rememberLazyListState()
+    LaunchedEffect(Unit) {
+        while (true) {
+            holder.readScreen { text ->
+                lines = text.trimEnd().split('\n').dropLastWhile { it.isBlank() }
+            }
+            delay(1200)
+        }
+    }
+    LaunchedEffect(lines.size) {
+        if (lines.isNotEmpty()) listState.scrollToItem(lines.lastIndex)
+    }
+    SelectionContainer(
+        Modifier
+            .fillMaxSize()
+            .background(HosColors.Background)
+    ) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            items(lines.size) { i ->
+                val line = lines[i]
+                val arabic = line.any { it in '\u0600'..'\u06FF' || it in '\uFB50'..'\uFEFF' }
+                Text(
+                    text = if (line.isEmpty()) " " else line,
+                    color = HosColors.TextPrimary,
+                    fontSize = if (arabic) 16.sp else 13.sp,
+                    lineHeight = if (arabic) 26.sp else 18.sp,
+                    fontFamily = if (arabic) FontFamily.Default else FontFamily.Monospace,
+                    style = TextStyle(textDirection = TextDirection.Content),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}

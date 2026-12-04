@@ -92,6 +92,33 @@ class WebViewHolder(private val name: String, private val logger: (String) -> Un
         )
     }
 
+    /**
+     * The terminal text in logical (typing) order, wrapped lines joined.
+     * Android then draws it with proper Arabic shaping and right-to-left lines,
+     * which the web terminal (xterm.js) cannot do.
+     */
+    fun readScreen(maxLines: Int = 600, onResult: (String) -> Unit) {
+        val js = """
+            (function(){
+              var t = window.term; if (!t) return '';
+              var b = t.buffer.active, out = [], cur = null;
+              var start = Math.max(0, b.length - $maxLines);
+              for (var i = start; i < b.length; i++) {
+                var l = b.getLine(i); if (!l) continue;
+                var s = l.translateToString(true);
+                if (l.isWrapped && cur !== null) { cur += s; } else { if (cur !== null) out.push(cur); cur = s; }
+              }
+              if (cur !== null) out.push(cur);
+              return out.join('\n');
+            })()
+        """.trimIndent()
+        val v = view ?: return onResult("")
+        v.evaluateJavascript(js) { raw ->
+            val text = try { org.json.JSONArray("[$raw]").optString(0, "") } catch (_: Exception) { "" }
+            onResult(text)
+        }
+    }
+
     fun reload() { view?.reload() }
 
     fun destroy() {
