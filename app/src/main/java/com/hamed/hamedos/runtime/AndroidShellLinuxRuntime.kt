@@ -177,6 +177,10 @@ class AndroidShellLinuxRuntime(
 
     override fun clearLogs() = log.clear()
 
+    override suspend fun startDesktop(): Result<Unit> = unsupportedDesktop()
+
+    override suspend fun stopDesktop(): Result<Unit> = Result.success(Unit)
+
     /** Writes one line to the shell. Only called with fixed, internal strings. */
     private suspend fun send(line: String): Boolean = withContext(Dispatchers.IO) {
         val w = writer ?: return@withContext false

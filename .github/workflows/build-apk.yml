@@ -61,7 +61,7 @@ jobs:
       - name: Check APK contents
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
-          unzip -l "$APK" | grep -E "lib/arm64-v8a/(libproot|libproot-loader|libtalloc)\.so"
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/(libproot|libproot-loader|libtalloc|libandroid-shmem)\.so"
 
       - name: Name APK and checksum
         run: |

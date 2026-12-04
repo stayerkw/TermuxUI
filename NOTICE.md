@@ -7,6 +7,7 @@ also contain third-party open-source software, used unchanged:
 |---|---|---|---|
 | PRoot (Termux build) | APK: `lib/arm64-v8a/libproot.so`, `libproot-loader.so` | GPL-2.0 | https://github.com/termux/proot |
 | talloc | APK: `lib/arm64-v8a/libtalloc.so` | LGPL-3.0 | https://talloc.samba.org |
+| libandroid-shmem | APK: `lib/arm64-v8a/libandroid-shmem.so` | BSD-3-Clause | https://github.com/termux/libandroid-shmem |
 | AndroidX / Jetpack Compose | APK | Apache-2.0 | https://developer.android.com/jetpack |
 | Debian 13 "trixie" and its packages (XFCE, TigerVNC, noVNC, websockify, ttyd, tmux, Node.js, Noto fonts, …) | Debian image (`rootfs-v*` release) | Each package's own license, listed in `/usr/share/doc/*/copyright` inside Debian | https://www.debian.org |
 

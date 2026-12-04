@@ -84,6 +84,10 @@ class MockLinuxRuntime(
 
     override fun clearLogs() = log.clear()
 
+    override suspend fun startDesktop(): Result<Unit> = unsupportedDesktop()
+
+    override suspend fun stopDesktop(): Result<Unit> = Result.success(Unit)
+
     private fun fail(code: ErrorCode): Result<Unit> {
         _status.value = RuntimeState.Error(code)
         return Result.failure(RuntimeFailure(code))

@@ -66,11 +66,15 @@ interface LinuxRuntime {
     val desktop: StateFlow<DesktopState>
         get() = NoDesktop
 
-    suspend fun startDesktop(): Result<Unit> =
-        Result.failure(RuntimeFailure(ErrorCode.UNSUPPORTED, "desktop"))
+    /** Engines without a desktop return [ErrorCode.UNSUPPORTED]. */
+    suspend fun startDesktop(): Result<Unit>
 
-    suspend fun stopDesktop(): Result<Unit> = Result.success(Unit)
+    suspend fun stopDesktop(): Result<Unit>
 }
+
+/** Result for engines that have no desktop. */
+internal fun unsupportedDesktop(): Result<Unit> =
+    Result.failure(RuntimeFailure(ErrorCode.UNSUPPORTED, "desktop"))
 
 private val NoEndpoint: StateFlow<WebEndpoint?> = MutableStateFlow(null)
 private val NoDesktop: StateFlow<DesktopState> = MutableStateFlow(DesktopState.Unsupported)
