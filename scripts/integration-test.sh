@@ -48,6 +48,9 @@ curl -fsS -u "hamedos:$TOKEN" http://127.0.0.1:7681/ -o "$BASE/terminal.html"
 grep -qi "<html" "$BASE/terminal.html" || { echo "terminal page missing"; exit 1; }
 echo "terminal page OK (auth enforced)"
 
+echo "== links open in the phone browser (xdg-open bridge)"
+run -- 'xdg-open https://example.com/hamedos-test && ls /tmp/hamedos/open/*.url && cat /tmp/hamedos/open/*.url && rm -f /tmp/hamedos/open/*.url'
+
 echo "== desktop"
 # Same split as the app: X server as fake root, XFCE as the real user.
 run HOS_VNC_PASS=abcd1234 -- 'exec /usr/local/bin/hamedos-xserver' > "$BASE/xserver.log" 2>&1 &

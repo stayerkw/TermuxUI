@@ -1,0 +1,13 @@
+#!/bin/bash
+# Opens a link in the phone's browser: hands the URL to the HamedOS app,
+# which watches /tmp/hamedos/open/. Used as BROWSER and xdg-open.
+url="${1:-}"
+case "$url" in
+  http://*|https://*) ;;
+  *) echo "hamedos-open: only http/https links can be opened" >&2; exit 1 ;;
+esac
+dir=/tmp/hamedos/open
+mkdir -p "$dir"
+tmp="$dir/.$$.tmp"
+printf '%s\n' "$url" > "$tmp" && mv "$tmp" "$dir/$(date +%s%N).url"
+echo "Opening in the phone browser: $url"

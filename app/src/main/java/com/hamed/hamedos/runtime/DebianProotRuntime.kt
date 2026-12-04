@@ -10,10 +10,14 @@ import com.hamed.hamedos.runtime.proot.RootfsInstaller
 import com.hamed.hamedos.runtime.proot.RootfsSpec
 import com.hamed.hamedos.service.SessionService
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -59,6 +63,10 @@ class DebianProotRuntime(
     override val logs: StateFlow<List<LogEntry>> = log.lines
     override val terminal: StateFlow<WebEndpoint?> = _terminal.asStateFlow()
     override val desktop: StateFlow<DesktopState> = _desktop.asStateFlow()
+
+    private val _urlRequests = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    override val urlRequests: Flow<String> = _urlRequests.asSharedFlow()
+    private var urlWatcher: Job? = null
 
     private var session: Launched? = null
     private var desktopProc: Launched? = null
@@ -145,6 +153,7 @@ class DebianProotRuntime(
         _terminal.value = WebEndpoint("http://127.0.0.1:$TERMINAL_PORT/?rendererType=dom", "hamedos", token)
         _desktop.value = DesktopState.Stopped
         SessionService.start(context)
+        startUrlWatcher()
         log.add(LogEntry.Level.INFO, "Debian is running")
         _status.value = RuntimeState.Running(System.currentTimeMillis())
         Result.success(Unit)
@@ -156,6 +165,8 @@ class DebianProotRuntime(
             return@withLock Result.success(Unit)
         }
         _status.value = RuntimeState.Stopping
+        urlWatcher?.cancel()
+        urlWatcher = null
         _terminal.value = null
         _desktop.value = DesktopState.Stopped
         val left = withContext(Dispatchers.IO) {
@@ -315,6 +326,30 @@ class DebianProotRuntime(
             conn.disconnect()
         } catch (e: IOException) {
             log.add(LogEntry.Level.WARN, "check port $port failed: ${e.message}")
+        }
+    }
+
+    /**
+     * Linux's `xdg-open` / `$BROWSER` (hamedos-open) drops links into
+     * /tmp/hamedos/open/*.url; we pass them to the phone's browser.
+     */
+    private fun startUrlWatcher() {
+        urlWatcher?.cancel()
+        val dir = File(paths.guestRunDir, "open")
+        urlWatcher = scope.launch {
+            while (true) {
+                dir.listFiles { f -> f.isFile && f.name.endsWith(".url") }
+                    ?.sortedBy { it.name }
+                    ?.forEach { f ->
+                        val url = runCatching { f.readText().trim() }.getOrDefault("")
+                        f.delete()
+                        if ((url.startsWith("https://") || url.startsWith("http://")) && url.length < 8192) {
+                            log.add(LogEntry.Level.INFO, "opening link in browser: ${url.substringBefore('?')}")
+                            _urlRequests.tryEmit(url)
+                        }
+                    }
+                delay(700)
+            }
         }
     }
 

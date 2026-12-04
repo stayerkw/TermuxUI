@@ -8,7 +8,8 @@ echo "[hamedos] terminal service starting (ttyd $(ttyd --version 2>/dev/null | a
 exec ttyd --interface 127.0.0.1 --port 7681 --writable \
   --credential "hamedos:${HOS_TOKEN:?HOS_TOKEN missing}" \
   --client-option rendererType=dom \
-  --client-option fontSize="${HOS_FONT_SIZE:-15}" \
+  --client-option fontSize="${HOS_FONT_SIZE:-14}" \
+  --client-option fontFamily=monospace \
   --client-option 'theme={"background":"#0B1014","foreground":"#F2F6F7","cursor":"#25C7B7","selectionBackground":"#164A45"}' \
   --client-option disableLeaveAlert=true \
   --client-option disableResizeOverlay=true \

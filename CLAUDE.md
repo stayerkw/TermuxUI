@@ -17,7 +17,7 @@ Debian, on the phone itself.
   - `build-rootfs.yml` (on `rootfs/**` changes) → Debian image, release `rootfs-v<N>`.
   - `integration-test.yml` → boots the image under proot on an arm64 runner and
     checks terminal, desktop and Claude Code. Keep it passing.
-- **Changing anything in `rootfs/` that should reach existing installs: bump
+- **Changing the Debian image (`rootfs/Dockerfile`, `pack.py`) for existing installs: bump
   `rootfs/VERSION`.** APKs pin the SHA-256 of `rootfs-v<N>`; rebuilding the same
   version breaks installs from older APKs.
 - Never commit a release signing key. `app/hamedos-debug.keystore` is debug-only.
@@ -29,7 +29,9 @@ Debian, on the phone itself.
 - Strings live in `values/strings.xml` (English) and `values-ar/strings.xml` (Arabic, default UI).
 - Local pages (7681 terminal, 6080 desktop) bind to 127.0.0.1 and need per-session
   passwords — keep it that way; other phone apps can reach localhost.
-- Linux-side scripts: `rootfs/overlay/usr/local/bin/hamedos-*`.
+- Linux-side files: `rootfs/app-assets/overlay/` (scripts in `usr/local/bin/hamedos-*`).
+  They ship inside the APK and are copied into Debian on every start, so changing
+  them needs only a new APK — no new Debian image and no `rootfs/VERSION` bump.
 
 ## Known Android constraints (S25 Ultra, One UI)
 - `targetSdk` stays 28 (like Termux) so Linux programs can run; the app is not for Google Play.

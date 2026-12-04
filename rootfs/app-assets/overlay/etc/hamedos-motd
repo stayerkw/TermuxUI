@@ -1,7 +1,9 @@
 
-  HamedOS Debian  -  Developed by: Hamed Al-Dahash
+ HamedOS Debian
+ Developed by: Hamed Al-Dahash
 
-  hamedos-install-claude   install Claude Code
-  claude                   start Claude Code
-  apt update               refresh packages before installing more
+ hamedos-install-claude
+   install Claude Code
+ claude
+   start Claude Code
 

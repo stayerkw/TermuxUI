@@ -11,6 +11,7 @@ import com.hamed.hamedos.runtime.RuntimeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -26,6 +27,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _runtime = MutableStateFlow(container.runtimeFor(container.settings.engine))
     val runtime: StateFlow<LinuxRuntime> = _runtime.asStateFlow()
+
+    /** Links from Linux to open in the phone's browser (follows the active engine). */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val urlRequests: kotlinx.coroutines.flow.Flow<String> =
+        _runtime.flatMapLatest { it.urlRequests }
 
     private val _simulateFailure = MutableStateFlow(container.mockRuntime.simulateStartFailure)
     val simulateFailure: StateFlow<Boolean> = _simulateFailure.asStateFlow()

@@ -22,8 +22,8 @@ android {
         // programs it runs keep the classic exec/network behaviour that newer
         // target levels remove. Sideloaded only (not for Google Play).
         targetSdk = 28
-        versionCode = 4
-        versionName = "0.2.2"
+        versionCode = 5
+        versionName = "0.2.3"
 
         // Phones only: the S25 Ultra and other 64-bit ARM devices.
         ndk { abiFilters += "arm64-v8a" }

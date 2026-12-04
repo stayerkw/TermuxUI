@@ -112,8 +112,16 @@ private class LocalOnlyClient(
 ) : WebViewClient() {
     private var authAttempts = 0
 
-    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-        request.url.host != "127.0.0.1"
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+        if (request.url.host == "127.0.0.1") return false
+        // A link tapped in the terminal: open it in the phone's browser, never in here.
+        val scheme = request.url.scheme
+        if (scheme == "https" || scheme == "http") {
+            log("opening link in browser: ${request.url.host}")
+            openInBrowser(view.context, request.url.toString())
+        }
+        return true
+    }
 
     override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String, realm: String) {
         // WebView may report the host with or without the port.
@@ -154,4 +162,24 @@ fun LocalWebPage(
             modifier = modifier,
         )
     }
+}
+
+/** Opens an http(s) link in the phone's default browser. */
+fun openInBrowser(context: Context, url: String) {
+    if (!(url.startsWith("https://") || url.startsWith("http://"))) return
+    try {
+        context.startActivity(
+            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    } catch (_: Exception) {
+    }
+}
+
+/** Text currently on the phone's clipboard (for the terminal's Paste key). */
+fun clipboardText(context: Context): String? {
+    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    val clip = cm.primaryClip ?: return null
+    if (clip.itemCount == 0) return null
+    return clip.getItemAt(0).coerceToText(context)?.toString()
 }

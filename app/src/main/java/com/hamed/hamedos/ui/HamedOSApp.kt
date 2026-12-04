@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -69,6 +70,10 @@ fun HamedOSApp(vm: MainViewModel) {
     val hostContext = LocalContext.current
     val terminalHolder = remember { WebViewHolder("terminal", vm::addUiLog) }
     val desktopHolder = remember { WebViewHolder("desktop", vm::addUiLog) }
+    // Links from Linux (Claude Code sign-in, xdg-open) open in the phone's browser.
+    LaunchedEffect(Unit) {
+        vm.urlRequests.collect { url -> openInBrowser(hostContext, url) }
+    }
     // Drop the web pages when their Linux session ends.
     LaunchedEffect(terminalEndpoint) { if (terminalEndpoint == null) terminalHolder.destroy() }
     LaunchedEffect(desktop) { if (desktop !is DesktopState.Running) desktopHolder.destroy() }

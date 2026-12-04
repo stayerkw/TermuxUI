@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [hamedos-foundation]
-    paths: ["rootfs/**", ".github/workflows/build-rootfs.yml"]
+    # HamedOS scripts (rootfs/app-assets) ship in the APK and are synced on start,
+    # so changing them does not need a new Debian image.
+    paths: ["rootfs/**", "!rootfs/app-assets/**", ".github/workflows/build-rootfs.yml"]
 
 permissions:
   contents: write

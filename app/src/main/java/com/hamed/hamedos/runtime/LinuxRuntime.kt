@@ -1,6 +1,8 @@
 package com.hamed.hamedos.runtime
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -65,6 +67,10 @@ interface LinuxRuntime {
     /** Address of the real interactive terminal while running, else null. */
     val terminal: StateFlow<WebEndpoint?>
         get() = NoEndpoint
+
+    /** Links Linux asks to open in the phone's browser (http/https only). */
+    val urlRequests: Flow<String>
+        get() = emptyFlow()
 
     val supportsDesktop: Boolean
         get() = false

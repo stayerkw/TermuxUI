@@ -1,0 +1,6 @@
+#!/bin/bash
+# HamedOS: open links in the phone's browser (see hamedos-open).
+case "${1:-}" in
+  http://*|https://*) exec /usr/local/bin/hamedos-open "$1" ;;
+  *) [ -x /usr/bin/xdg-open ] && exec /usr/bin/xdg-open "$@"; exit 1 ;;
+esac

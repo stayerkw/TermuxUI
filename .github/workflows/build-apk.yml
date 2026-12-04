@@ -3,7 +3,7 @@ name: Build HamedOS APK
 on:
   push:
     branches: [hamedos-foundation, main]
-    paths-ignore: ["rootfs/**"]
+    paths-ignore: ["rootfs/Dockerfile", "rootfs/pack.py", "rootfs/VERSION"]
   workflow_run:
     workflows: ["Build HamedOS rootfs"]
     types: [completed]

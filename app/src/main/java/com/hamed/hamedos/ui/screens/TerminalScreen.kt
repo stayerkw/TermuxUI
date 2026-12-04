@@ -44,6 +44,7 @@ import com.hamed.hamedos.ui.HosTopBar
 import com.hamed.hamedos.ui.LocalHostContext
 import com.hamed.hamedos.ui.LocalWebPage
 import com.hamed.hamedos.ui.WebViewHolder
+import com.hamed.hamedos.ui.clipboardText
 import com.hamed.hamedos.ui.theme.HosColors
 import com.hamed.hamedos.ui.theme.HosDimens
 
@@ -114,7 +115,13 @@ private fun WebTerminal(
             ) {
                 items(keys) { key ->
                     Surface(
-                        onClick = { holder.sendToTerminal(key.data) },
+                        onClick = {
+                            if (key.paste) {
+                                clipboardText(host)?.takeIf { it.isNotEmpty() }?.let { holder.sendToTerminal(it) }
+                            } else {
+                                holder.sendToTerminal(key.data)
+                            }
+                        },
                         shape = RoundedCornerShape(HosDimens.RadiusPill),
                         color = HosColors.SurfaceElevated,
                         modifier = Modifier.heightIn(min = HosDimens.TouchMin),
@@ -134,10 +141,16 @@ private fun WebTerminal(
     }
 }
 
-private class TermKey(val label: String, val data: String, val accent: Boolean = false)
+private class TermKey(
+    val label: String,
+    val data: String,
+    val accent: Boolean = false,
+    val paste: Boolean = false,
+)
 
 @Composable
 private fun terminalKeys(): List<TermKey> = listOf(
+    TermKey(stringResource(R.string.terminal_paste), "", accent = true, paste = true),
     TermKey("ESC", "\u001b"),
     TermKey("TAB", "\t"),
     TermKey("CTRL+C", "\u0003"),
