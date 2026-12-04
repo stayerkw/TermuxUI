@@ -57,6 +57,12 @@ pgrep -fa "xfce4-session|xfwm4|xfce4-panel" || { echo "XFCE not running"; run --
 echo "XFCE OK"
 
 echo "== Claude Code install (informational)"
-run -- 'hamedos-install-claude && claude --version' || echo "::warning::Claude Code install did not finish in CI"
+if run -- 'hamedos-install-claude'; then
+  # A fresh login shell, like opening the terminal again on the phone.
+  run -- 'echo "PATH=$PATH"; ls -la ~/.local/bin; claude --version' \
+    || echo "::warning::Claude Code installed but did not start in CI"
+else
+  echo "::warning::Claude Code install did not finish in CI"
+fi
 
 echo "ALL CHECKS PASSED"
