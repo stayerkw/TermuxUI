@@ -329,7 +329,7 @@ class DebianProotRuntime(
                 process.inputStream.bufferedReader().forEachLine { line ->
                     if (line.startsWith("HOSPID=")) {
                         launched.pid = line.removePrefix("HOSPID=").trim().toIntOrNull() ?: -1
-                    } else {
+                    } else if (!line.contains("credential:")) { // keep session passwords out of the log
                         log.add(LogEntry.Level.OUTPUT, "[$tag] $line")
                     }
                 }

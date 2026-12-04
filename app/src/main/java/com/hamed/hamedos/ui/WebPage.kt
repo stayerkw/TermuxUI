@@ -27,7 +27,7 @@ val LocalHostContext = staticCompositionLocalOf<Context?> { null }
  * Keeps one WebView alive per page, so leaving the Terminal or Desktop screen and
  * coming back does not reload it (the Linux session itself lives in tmux/XFCE).
  */
-class WebViewHolder(private val tag: String, private val logger: (String) -> Unit) {
+class WebViewHolder(private val name: String, private val logger: (String) -> Unit) {
     private var view: WebView? = null
     private var loadedUrl: String? = null
 
@@ -40,6 +40,12 @@ class WebViewHolder(private val tag: String, private val logger: (String) -> Uni
         }
         destroy()
         val web = WebView(context).apply {
+            // Must fill its slot: with the default wrap-content size the page's
+            // full-height layout (terminal, desktop) collapses to 0 px = blank screen.
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
             setBackgroundColor(Color.parseColor("#0B1014"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -51,18 +57,18 @@ class WebViewHolder(private val tag: String, private val logger: (String) -> Uni
             settings.textZoom = 100
             isFocusable = true
             isFocusableInTouchMode = true
-            webViewClient = LocalOnlyClient(endpoint) { logger("[$tag] $it") }
+            webViewClient = LocalOnlyClient(endpoint) { logger("[$name] $it") }
             webChromeClient = object : WebChromeClient() {
                 override fun onConsoleMessage(message: ConsoleMessage): Boolean {
                     if (message.messageLevel() != ConsoleMessage.MessageLevel.LOG &&
                         message.messageLevel() != ConsoleMessage.MessageLevel.DEBUG
                     ) {
-                        logger("[$tag] js ${message.messageLevel()}: ${message.message()} (${message.sourceId()}:${message.lineNumber()})")
+                        logger("[$name] js ${message.messageLevel()}: ${message.message()} (${message.sourceId()}:${message.lineNumber()})")
                     }
                     return true
                 }
             }
-            logger("[$tag] opening ${endpoint.url.substringBefore("&password")}")
+            logger("[$name] opening ${endpoint.url.substringBefore("&password")}")
             loadUrl(endpoint.url)
         }
         view = web
