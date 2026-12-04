@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# End-to-end check of the HamedOS Debian image under PRoot on a 64-bit ARM
+# Linux machine (GitHub arm64 runner). Uses the same binds and scripts as the
+# app; only the Termux-only proot flags are left out.
+# Usage: scripts/integration-test.sh <hamedos-rootfs-arm64.tar.gz>
+set -euo pipefail
+TGZ="$1"
+BASE="$(mktemp -d)"
+ROOTFS="$BASE/rootfs"; HOME_DIR="$BASE/home"
+mkdir -p "$ROOTFS" "$HOME_DIR"
+echo "== extracting"
+tar -xzf "$TGZ" -C "$ROOTFS" --no-same-owner --exclude='./dev/*'
+printf 'nameserver 8.8.8.8\nnameserver 1.1.1.1\n' > "$ROOTFS/etc/resolv.conf.hos"
+rm -f "$ROOTFS/etc/resolv.conf"; mv "$ROOTFS/etc/resolv.conf.hos" "$ROOTFS/etc/resolv.conf"
+cp -a "$ROOTFS/root/." "$HOME_DIR/" 2>/dev/null || true
+
+run() { # run <env...> -- <command>
+  local envs=()
+  while [ "$1" != "--" ]; do envs+=("$1"); shift; done; shift
+  proot --kill-on-exit --link2symlink -0 -r "$ROOTFS" \
+    -b /dev -b /proc -b /sys -b "$ROOTFS/tmp:/dev/shm" -b "$HOME_DIR:/root" -w /root \
+    /usr/bin/env -i HOME=/root USER=root LANG=C.UTF-8 TERM=xterm-256color TMPDIR=/tmp \
+    PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    "${envs[@]}" /bin/bash -lc "$*"
+}
+
+wait_port() { for _ in $(seq 1 "$2"); do curl -s -o /dev/null "http://127.0.0.1:$1/" && return 0; sleep 1; done; return 1; }
+
+echo "== basic commands"
+run -- 'uname -m; id; cat /etc/hamedos-release; node --version; git --version'
+
+echo "== terminal service"
+TOKEN=testtoken123
+run HOS_TOKEN=$TOKEN -- 'exec /usr/local/bin/hamedos-terminal-service' > "$BASE/terminal.log" 2>&1 &
+wait_port 7681 60 || { cat "$BASE/terminal.log"; exit 1; }
+code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7681/)
+[ "$code" = "401" ] || { echo "expected 401 without password, got $code"; exit 1; }
+curl -fsS -u "hamedos:$TOKEN" http://127.0.0.1:7681/ | grep -qi "<html" && echo "terminal page OK (auth enforced)"
+
+echo "== desktop"
+run HOS_VNC_PASS=abcd1234 -- 'exec /usr/local/bin/hamedos-desktop' > "$BASE/desktop.log" 2>&1 &
+wait_port 6080 120 || { cat "$BASE/desktop.log"; exit 1; }
+curl -fsS http://127.0.0.1:6080/vnc.html | grep -qi "noVNC" && echo "noVNC page OK"
+sleep 10
+pgrep -fa "xfce4-session|xfwm4|xfce4-panel" || { echo "XFCE not running"; run -- 'tail -n 40 /tmp/hamedos/xfce.log'; exit 1; }
+echo "XFCE OK"
+
+echo "== Claude Code install (informational)"
+run -- 'hamedos-install-claude && claude --version' || echo "::warning::Claude Code install did not finish in CI"
+
+echo "ALL CHECKS PASSED"

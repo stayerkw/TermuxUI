@@ -1,0 +1,25 @@
+name: Test Debian under PRoot
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build HamedOS rootfs"]
+    types: [completed]
+
+jobs:
+  proot-e2e:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
+      - name: Install proot
+        run: sudo apt-get update && sudo apt-get install -y proot
+      - name: Download rootfs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "rootfs-v$(cat rootfs/VERSION)" -p 'hamedos-rootfs-arm64.tar.gz*' && sha256sum -c hamedos-rootfs-arm64.tar.gz.sha256
+      - name: Terminal, desktop and Claude Code under proot
+        run: scripts/integration-test.sh hamedos-rootfs-arm64.tar.gz
