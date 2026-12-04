@@ -75,7 +75,11 @@ echo "XFCE OK (window manager, panel, desktop)"
 
 echo "== desktop terminal joins the root session"
 ROOT_FLAG=()
-run -- 'tmux -S /tmp/hamedos/tmux.sock list-sessions' || { echo "real user cannot reach the root tmux session"; cat "$BASE/terminal.log"; exit 1; }
+run -- 'id; tmux -S /tmp/hamedos/tmux.sock list-sessions' || {
+  echo "real user cannot reach the root tmux session"
+  head -n 5 "$BASE/terminal.log"; grep hamed "$ROOTFS/etc/passwd"
+  ROOT_FLAG=(-0); run -- 'id; tmux -S /tmp/hamedos/tmux.sock server-access -l; ls -ln /tmp/hamedos/tmux.sock'
+  exit 1; }
 ROOT_FLAG=(-0)
 pgrep -fa "xfce4-terminal" >/dev/null || { echo "HamedOS terminal window not open"; tail -n 30 "$ROOTFS/tmp/hamedos/xfce.log"; exit 1; }
 echo "desktop terminal OK"
