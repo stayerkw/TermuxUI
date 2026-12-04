@@ -1,24 +1,30 @@
 #!/bin/bash
-# Shell behind every HamedOS terminal (web terminal and the desktop terminal):
-# one persistent tmux session "main" on a shared socket, so Claude Code keeps
-# running when you switch between them or the page reloads.
-SOCK=/tmp/hamedos/tmux.sock
+# Shell behind every HamedOS terminal (web terminal and desktop window).
+# One persistent root session, shared through dtach, so Claude Code keeps
+# running when you switch screens or the page reloads.
+# (tmux cannot be shared here: its access check rejects the other proot
+#  instances, while dtach does no user checks; the socket is in the app's
+#  private /tmp.)
+#   hamedos-shell            attach to (or create) the session
+#   hamedos-shell --prepare  only create it, in the background
+SOCK=/tmp/hamedos/main.dtach
 mkdir -p /tmp/hamedos
 
-# The desktop runs as the phone's real app user; let it join this (fake-root)
-# tmux server. The app passes the real ids in HOS_REAL_UID/HOS_REAL_GID.
-if [ -n "${HOS_REAL_UID:-}" ] && ! grep -q "^hamed:" /etc/passwd; then
-  echo "hamed:x:${HOS_REAL_UID}:${HOS_REAL_GID:-$HOS_REAL_UID}:HamedOS:/root:/bin/bash" >> /etc/passwd
-  grep -q "^[^:]*:[^:]*:${HOS_REAL_GID:-$HOS_REAL_UID}:" /etc/group || echo "hamed:x:${HOS_REAL_GID:-$HOS_REAL_UID}:" >> /etc/group
+if ! command -v dtach >/dev/null 2>&1; then
+  # Older HamedOS images lack dtach: install it once in the background and
+  # use a plain shell meanwhile.
+  if [ ! -e /tmp/hamedos/dtach-installing ]; then
+    touch /tmp/hamedos/dtach-installing
+    ( apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq dtach ) \
+      >/tmp/hamedos/dtach-install.log 2>&1 &
+  fi
+  [ "${1:-}" = "--prepare" ] && exit 0
+  echo "[hamedos] preparing the shared session (one time); this terminal is not shared yet."
+  exec bash -l
 fi
 
-if ! tmux -S "$SOCK" has-session -t main 2>/dev/null; then
-  if ! tmux -S "$SOCK" new-session -d -s main 2>/tmp/hamedos/tmux.err; then
-    echo "[hamedos] tmux failed: $(tail -n 3 /tmp/hamedos/tmux.err 2>/dev/null)"
-    [ "${1:-}" = "--prepare" ] && exit 1
-    exec bash -l
-  fi
+if [ "${1:-}" = "--prepare" ]; then
+  [ -S "$SOCK" ] || dtach -n "$SOCK" -Ez bash -l
+  exit 0
 fi
-grep -q "^hamed:" /etc/passwd && tmux -S "$SOCK" server-access -aw hamed 2>/dev/null
-[ "${1:-}" = "--prepare" ] && exit 0
-exec tmux -S "$SOCK" attach -t main
+exec dtach -A "$SOCK" -Ez -r winch bash -l

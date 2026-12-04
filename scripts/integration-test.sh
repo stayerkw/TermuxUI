@@ -76,11 +76,8 @@ echo "XFCE OK (window manager, panel, desktop)"
 echo "== HamedOS terminal window (root, like the app opens it)"
 run -- 'exec /usr/local/bin/hamedos-terminal-window' > "$BASE/termwin.log" 2>&1 &
 sleep 6
-pgrep -fa "xfce4-terminal" || {
-  echo "HamedOS terminal window not open"; cat "$BASE/termwin.log"
-  run -- 'export DISPLAY=:1 NO_AT_BRIDGE=1; timeout 8 xfce4-terminal --disable-server --command "bash -c \"/usr/local/bin/hamedos-shell 2> /tmp/hamedos/tw.out; echo rc=\\\$? >> /tmp/hamedos/tw.out; sleep 20\""; cat /tmp/hamedos/tw.out; env | grep -i -E "^(TERM|TMUX)"'
-  exit 1; }
-run -- 'tmux -S /tmp/hamedos/tmux.sock list-clients' || true
+pgrep -fa "xfce4-terminal" || { echo "HamedOS terminal window not open"; cat "$BASE/termwin.log"; exit 1; }
+pgrep -fa "dtach -A /tmp/hamedos/main.dtach" || { echo "window is not attached to the shared session"; exit 1; }
 echo "desktop terminal OK"
 
 if [ -n "${HOS_SCREENS_DIR:-}" ]; then
