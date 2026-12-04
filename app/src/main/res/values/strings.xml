@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">HamedOS</string>
+    <string name="eyebrow" translatable="false">LINUX LAUNCHER  •  0.1</string>
+    <string name="lang_switch_label">ع</string>
+    <string name="lang_switch_desc">Switch to Arabic</string>
+    <string name="credit">Developed by: Hamed Al-Dahash</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_back">Back</string>
+
+    <!-- Home -->
+    <string name="home_title">Your Linux space</string>
+    <string name="home_subtitle">An independent environment alongside Android</string>
+    <string name="quick_access">Quick access</string>
+    <string name="tile_terminal">Terminal</string>
+    <string name="tile_desktop">Desktop</string>
+    <string name="tile_files">Files</string>
+    <string name="tile_settings">Settings</string>
+    <string name="engine_label">Engine: %1$s</string>
+
+    <!-- Engines -->
+    <string name="engine_mock">Demo (simulated)</string>
+    <string name="engine_shell">Android built-in Linux shell</string>
+    <string name="engine_mock_note">Demo mode. Nothing really runs — the Linux engine is not connected yet.</string>
+    <string name="engine_shell_note">Real Linux shell built into Android (kernel + toybox). This is not Debian; Debian comes in phase 2.</string>
+
+    <!-- States -->
+    <string name="state_not_installed">● Not prepared</string>
+    <string name="state_installing">● Preparing… %1$d%%</string>
+    <string name="state_stopped">● Stopped</string>
+    <string name="state_starting">● Starting…</string>
+    <string name="state_running">● Running</string>
+    <string name="state_stopping">● Stopping…</string>
+    <string name="state_error">● Error</string>
+    <string name="demo_suffix"> — demo</string>
+
+    <!-- Actions -->
+    <string name="action_install">Prepare environment</string>
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_wait">Please wait…</string>
+
+    <!-- Errors -->
+    <string name="error_title">Something went wrong</string>
+    <string name="error_not_installed">The environment is not prepared yet.</string>
+    <string name="error_install_failed">Preparing the environment failed.</string>
+    <string name="error_start_failed">The environment could not start.</string>
+    <string name="error_stop_failed">The environment did not stop cleanly.</string>
+    <string name="error_process_died">The Linux process stopped unexpectedly.</string>
+    <string name="error_shell_missing">Android\'s Linux shell (/system/bin/sh) is not available on this device.</string>
+    <string name="error_simulated">Simulated failure (enabled in Settings).</string>
+    <string name="error_detail">Details: %1$s</string>
+
+    <!-- Terminal -->
+    <string name="terminal_title">Terminal</string>
+    <string name="terminal_hint">Pick a command. Free typing is disabled on purpose in this phase.</string>
+    <string name="terminal_not_running">Start the environment from Home to run commands.</string>
+    <string name="terminal_empty">No output yet.</string>
+    <string name="terminal_clear">Clear</string>
+    <string name="probe_kernel">Kernel</string>
+    <string name="probe_arch">CPU arch</string>
+    <string name="probe_user">User</string>
+    <string name="probe_cpu">Cores</string>
+    <string name="probe_memory">Memory</string>
+    <string name="probe_storage">Storage</string>
+    <string name="probe_processes">Processes</string>
+    <string name="probe_uptime">Uptime</string>
+
+    <!-- Placeholder screens -->
+    <string name="desktop_title">Desktop</string>
+    <string name="desktop_body">The graphical desktop (XFCE) comes in a later phase, after Debian is working in the terminal.</string>
+    <string name="apps_title">Linux apps</string>
+    <string name="apps_body">Linux apps will be listed here once Debian is installed (phase 2).</string>
+    <string name="files_title">Files</string>
+    <string name="files_body">The Linux home folder and a shared folder with Android will appear here (phase 3).</string>
+    <string name="files_private_dir">App private folder</string>
+    <string name="coming_later">Coming later</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_ar" translatable="false">العربية</string>
+    <string name="settings_language_en" translatable="false">English</string>
+    <string name="settings_engine">Linux engine</string>
+    <string name="settings_engine_locked">Stop the environment before switching engines.</string>
+    <string name="settings_simulate_failure">Simulate a start failure (demo only)</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+</resources>

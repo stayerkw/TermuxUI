@@ -1,0 +1,97 @@
+package com.hamed.hamedos
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.hamed.hamedos.runtime.ErrorCode
+import com.hamed.hamedos.runtime.LinuxRuntime
+import com.hamed.hamedos.runtime.Probe
+import com.hamed.hamedos.runtime.RuntimeKind
+import com.hamed.hamedos.runtime.RuntimeState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/**
+ * Holds UI state and forwards user actions to the selected [LinuxRuntime].
+ * It never runs commands itself.
+ */
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val container = (application as HamedOSApplication).container
+
+    private val _language = MutableStateFlow(container.settings.language)
+    val language: StateFlow<AppLanguage> = _language.asStateFlow()
+
+    private val _runtime = MutableStateFlow(container.runtimeFor(container.settings.engine))
+    val runtime: StateFlow<LinuxRuntime> = _runtime.asStateFlow()
+
+    private val _simulateFailure = MutableStateFlow(container.mockRuntime.simulateStartFailure)
+    val simulateFailure: StateFlow<Boolean> = _simulateFailure.asStateFlow()
+
+    val privateFolderPath: String = container.shellWorkDir.absolutePath
+
+    init {
+        refreshStatus()
+    }
+
+    /** Re-read the real state (e.g. when the app comes back to the foreground). */
+    fun refreshStatus() {
+        viewModelScope.launch { _runtime.value.getStatus() }
+    }
+
+    /** The single big button on Home: prepare → start → stop → retry. */
+    fun onPrimaryAction() {
+        val rt = _runtime.value
+        val state = rt.status.value
+        if (state.isBusy) return
+        viewModelScope.launch {
+            when (state) {
+                RuntimeState.NotInstalled -> rt.install()
+                RuntimeState.Stopped -> rt.start()
+                is RuntimeState.Running -> rt.stop()
+                is RuntimeState.Error -> when (state.code) {
+                    ErrorCode.NOT_INSTALLED,
+                    ErrorCode.INSTALL_FAILED,
+                    ErrorCode.SHELL_MISSING -> rt.install()
+                    else -> rt.start()
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    fun runProbe(probe: Probe) {
+        viewModelScope.launch { _runtime.value.runProbe(probe) }
+    }
+
+    fun clearLogs() = _runtime.value.clearLogs()
+
+    fun setLanguage(language: AppLanguage) {
+        container.settings.language = language
+        _language.value = language
+    }
+
+    fun toggleLanguage() {
+        setLanguage(if (_language.value == AppLanguage.AR) AppLanguage.EN else AppLanguage.AR)
+    }
+
+    /** Engines can only be switched while the current one is idle. */
+    fun canSwitchEngine(): Boolean {
+        val s = _runtime.value.status.value
+        return s !is RuntimeState.Running && !s.isBusy
+    }
+
+    fun selectEngine(kind: RuntimeKind) {
+        if (kind == _runtime.value.kind || !canSwitchEngine()) return
+        container.settings.engine = kind
+        _runtime.value = container.runtimeFor(kind)
+        refreshStatus()
+    }
+
+    fun setSimulateFailure(enabled: Boolean) {
+        container.mockRuntime.simulateStartFailure = enabled
+        _simulateFailure.value = enabled
+    }
+}

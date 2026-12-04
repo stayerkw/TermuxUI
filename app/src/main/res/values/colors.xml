@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hos_primary">#25C7B7</color>
+    <color name="hos_primary_muted">#164A45</color>
+    <color name="hos_background">#0B1014</color>
+    <color name="hos_surface">#121B21</color>
+    <color name="hos_surface_elevated">#18242C</color>
+    <color name="hos_text_primary">#F2F6F7</color>
+    <color name="hos_text_secondary">#9FB0B8</color>
+    <color name="hos_border">#22313B</color>
+</resources>

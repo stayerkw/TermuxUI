@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Platform theme only: no Material Components / AppCompat library needed.
+         Compose draws all UI; this theme only colours the window. -->
+    <style name="Theme.HamedOS" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hos_background</item>
+        <item name="android:colorAccent">@color/hos_primary</item>
+        <item name="android:statusBarColor">@color/hos_background</item>
+        <item name="android:navigationBarColor">@color/hos_background</item>
+    </style>
+
+    <!-- Launch theme. On Android 12+ the values-v31 version adds the splash icon. -->
+    <style name="Theme.HamedOS.Starting" parent="Theme.HamedOS" />
+</resources>

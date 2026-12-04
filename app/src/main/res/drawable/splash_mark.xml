@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixed version of the identity splash mark: the original square (80/120)
+     overflowed the circular splash mask (2/3 of the canvas) and its corners
+     were clipped. This tile fits inside the circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:fillColor="#121B21"
+        android:strokeColor="#3325C7B7"
+        android:strokeWidth="0.8"
+        android:pathData="M44,30h32a14,14 0,0 1,14 14v32a14,14 0,0 1,-14 14h-32a14,14 0,0 1,-14 -14v-32a14,14 0,0 1,14 -14z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M47,50 L57,60 L47,70"
+        android:strokeColor="#25C7B7"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M62,70 L73,70"
+        android:strokeColor="#F2F6F7"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+</vector>

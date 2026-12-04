@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_switch_label">EN</string>
+    <string name="lang_switch_desc">التبديل إلى الإنجليزية</string>
+    <string name="credit">من تطوير: حامد الدهاش</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_apps">التطبيقات</string>
+    <string name="nav_files">الملفات</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_back">رجوع</string>
+
+    <string name="home_title">مساحة Linux الخاصة بك</string>
+    <string name="home_subtitle">بيئة مستقلة بجانب Android</string>
+    <string name="quick_access">الوصول السريع</string>
+    <string name="tile_terminal">الطرفية</string>
+    <string name="tile_desktop">سطح المكتب</string>
+    <string name="tile_files">الملفات</string>
+    <string name="tile_settings">الإعدادات</string>
+    <string name="engine_label">المحرك: %1$s</string>
+
+    <string name="engine_mock">تجريبي (محاكاة)</string>
+    <string name="engine_shell">صدفة Linux المدمجة في Android</string>
+    <string name="engine_mock_note">وضع تجريبي. لا يعمل شيء فعلياً — لم يتم ربط محرك Linux بعد.</string>
+    <string name="engine_shell_note">صدفة Linux حقيقية مدمجة في Android (النواة + toybox). هذه ليست Debian؛ Debian في المرحلة الثانية.</string>
+
+    <string name="state_not_installed">● غير مُجهّز</string>
+    <string name="state_installing">● جارٍ التجهيز… %1$d%%</string>
+    <string name="state_stopped">● متوقف</string>
+    <string name="state_starting">● جارٍ التشغيل…</string>
+    <string name="state_running">● يعمل</string>
+    <string name="state_stopping">● جارٍ الإيقاف…</string>
+    <string name="state_error">● خطأ</string>
+    <string name="demo_suffix"> — تجريبي</string>
+
+    <string name="action_install">تجهيز البيئة</string>
+    <string name="action_start">تشغيل</string>
+    <string name="action_stop">إيقاف</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_wait">يرجى الانتظار…</string>
+
+    <string name="error_title">حدث خطأ</string>
+    <string name="error_not_installed">البيئة غير مُجهّزة بعد.</string>
+    <string name="error_install_failed">فشل تجهيز البيئة.</string>
+    <string name="error_start_failed">تعذّر تشغيل البيئة.</string>
+    <string name="error_stop_failed">لم تتوقف البيئة بشكل نظيف.</string>
+    <string name="error_process_died">توقفت عملية Linux بشكل غير متوقع.</string>
+    <string name="error_shell_missing">صدفة Linux في Android ‏(/system/bin/sh) غير متاحة على هذا الجهاز.</string>
+    <string name="error_simulated">فشل محاكى (مفعّل من الإعدادات).</string>
+    <string name="error_detail">التفاصيل: %1$s</string>
+
+    <string name="terminal_title">الطرفية</string>
+    <string name="terminal_hint">اختر أمراً. الكتابة الحرة معطّلة عمداً في هذه المرحلة.</string>
+    <string name="terminal_not_running">شغّل البيئة من الرئيسية لتنفيذ الأوامر.</string>
+    <string name="terminal_empty">لا توجد مخرجات بعد.</string>
+    <string name="terminal_clear">مسح</string>
+    <string name="probe_kernel">النواة</string>
+    <string name="probe_arch">المعمارية</string>
+    <string name="probe_user">المستخدم</string>
+    <string name="probe_cpu">الأنوية</string>
+    <string name="probe_memory">الذاكرة</string>
+    <string name="probe_storage">التخزين</string>
+    <string name="probe_processes">العمليات</string>
+    <string name="probe_uptime">مدة التشغيل</string>
+
+    <string name="desktop_title">سطح المكتب</string>
+    <string name="desktop_body">سطح المكتب الرسومي (XFCE) يأتي في مرحلة لاحقة، بعد عمل Debian في الطرفية.</string>
+    <string name="apps_title">تطبيقات Linux</string>
+    <string name="apps_body">ستظهر تطبيقات Linux هنا بعد تثبيت Debian (المرحلة الثانية).</string>
+    <string name="files_title">الملفات</string>
+    <string name="files_body">سيظهر هنا مجلد المنزل في Linux ومجلد مشترك مع Android (المرحلة الثالثة).</string>
+    <string name="files_private_dir">مجلد التطبيق الخاص</string>
+    <string name="coming_later">قريباً</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_engine">محرك Linux</string>
+    <string name="settings_engine_locked">أوقف البيئة قبل تبديل المحرك.</string>
+    <string name="settings_simulate_failure">محاكاة فشل التشغيل (للوضع التجريبي فقط)</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_version">الإصدار %1$s</string>
+</resources>

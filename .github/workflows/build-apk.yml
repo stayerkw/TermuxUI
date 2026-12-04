@@ -1,0 +1,73 @@
+name: Build HamedOS APK
+
+on:
+  push:
+    branches: [hamedos-foundation, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests (runtime layer)
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Lint (debug)
+        run: ./gradlew --no-daemon lintDebug
+        continue-on-error: true
+
+      - name: Name APK and checksum
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          APK="HamedOS-${VERSION}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          ls -la "$APK" "$APK.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HamedOS-debug-apk
+          path: |
+            ${{ env.APK }}
+            ${{ env.APK }}.sha256
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+      - name: Publish test pre-release (direct download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete hamedos-latest --yes --cleanup-tag || true
+          gh release create hamedos-latest "$APK" "$APK.sha256" \
+            --prerelease \
+            --target "${{ github.sha }}" \
+            --title "HamedOS Launcher — آخر بناء تجريبي" \
+            --notes "بناء تجريبي (debug) من الفرع ${{ github.ref_name }} — commit ${{ github.sha }}. واجهة المرحلة الأولى: المحرك التجريبي + صدفة Linux المدمجة في Android. ليس Debian بعد."

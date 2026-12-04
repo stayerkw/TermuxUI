@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="hos_radius_card">16dp</dimen>
+    <dimen name="hos_radius_pill">12dp</dimen>
+    <dimen name="hos_border_width">1dp</dimen>
+    <dimen name="hos_space_xs">8dp</dimen>
+    <dimen name="hos_space_sm">12dp</dimen>
+    <dimen name="hos_space_md">16dp</dimen>
+    <dimen name="hos_space_lg">24dp</dimen>
+    <dimen name="hos_touch_min">48dp</dimen>
+</resources>

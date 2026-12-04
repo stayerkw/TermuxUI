@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HamedOS Launcher — UI concept</title>
+<style>
+:root{--bg:#0b1014;--surface:#121b21;--raised:#1a272f;--accent:#25c7b7;--text:#f2f6f7;--muted:#9baeb4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Arabic",sans-serif}
+.phone{max-width:420px;min-height:100vh;margin:auto;padding:32px 20px 24px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;align-items:center;justify-content:space-between}h1{font-size:28px;margin:0}.eyebrow{color:var(--muted);font-size:10px;letter-spacing:2px}
+.lang{border:1px solid #29404a;background:var(--raised);color:var(--accent);padding:9px 13px;border-radius:12px}
+.card{background:var(--surface);border:1px solid #20323a;border-radius:23px;padding:21px}
+h2{font-size:21px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}
+.pill{display:inline-block;background:#1a272f;color:var(--muted);padding:8px 12px;border-radius:30px;font-size:12px;margin:15px 0}
+button.primary{width:100%;height:54px;border:0;border-radius:15px;background:var(--accent);font-size:16px;font-weight:700;color:#071312}
+.note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:12px}
+h3{font-size:16px;margin:0 0 12px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{height:96px;background:var(--surface);border:1px solid #20323a;border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.symbol{font-size:23px;color:var(--accent)}footer{text-align:center;color:var(--muted);font-size:10px;margin-top:auto;padding-top:18px}
+</style></head>
+<body><main class="phone">
+<header><div><h1>HamedOS</h1><div class="eyebrow">LINUX LAUNCHER • 0.1</div></div><button class="lang" onclick="document.documentElement.dir=document.documentElement.dir==='rtl'?'ltr':'rtl';document.documentElement.lang=document.documentElement.lang==='ar'?'en':'ar';this.textContent=this.textContent==='EN'?'ع':'EN'">EN</button></header>
+<section class="card"><h2>مساحة Linux الخاصة بك</h2><div class="muted">بيئة مستقلة بجانب Android</div><div class="pill" id="state">● متوقف — وضع تجريبي</div><button class="primary" onclick="toggle()">تشغيل تجريبي</button><div class="note">هذه واجهة أولية. لم يتم ربط محرك Linux بعد.</div></section>
+<section><h3>الوصول السريع</h3><div class="tiles">
+<div class="tile"><span class="symbol">⌘</span><b>الطرفية</b></div><div class="tile"><span class="symbol">▦</span><b>سطح المكتب</b></div>
+<div class="tile"><span class="symbol">▤</span><b>الملفات</b></div><div class="tile"><span class="symbol">⚙</span><b>الإعدادات</b></div>
+</div></section>
+<footer>مصمم ومطور بواسطة حامد الدهاش</footer>
+</main><script>let on=false;function toggle(){on=!on;document.querySelector('#state').textContent=on?'● يعمل تجريبياً':'● متوقف — وضع تجريبي';document.querySelector('.primary').textContent=on?'إيقاف تجريبي':'تشغيل تجريبي'}</script></body></html>
