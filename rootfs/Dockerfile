@@ -33,5 +33,11 @@ RUN cd /tmp \
  && /usr/local/bin/ttyd --version
 
 COPY overlay/ /
+# ~/.local/bin (where Claude Code installs) must be on PATH in every shell:
+# login shells (/etc/profile resets PATH for root) and the XFCE terminal.
 RUN chmod 755 /usr/local/bin/hamedos-* \
+ && chmod 644 /etc/profile.d/hamedos.sh \
+ && sed -i 's|PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"|PATH="/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"|' /etc/profile \
+ && printf '\n# HamedOS: programs installed per user (Claude Code)\ncase ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac\n' >> /etc/bash.bashrc \
+ && grep -q "/root/.local/bin" /etc/profile \
  && echo "hamedos" > /etc/hostname

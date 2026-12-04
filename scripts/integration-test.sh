@@ -34,7 +34,8 @@ run() { # run <env...> -- <command>
 wait_port() { for _ in $(seq 1 "$2"); do curl -s -o /dev/null "http://127.0.0.1:$1/" && return 0; sleep 1; done; return 1; }
 
 echo "== basic commands"
-run -- 'uname -m; id; cat /etc/hamedos-release; node --version; git --version'
+run -- 'uname -m; id; cat /etc/hamedos-release; node --version; git --version; echo "login PATH=$PATH"'
+run -- 'bash -ic "echo interactive PATH=\$PATH" 2>/dev/null'
 
 echo "== terminal service"
 TOKEN=testtoken123
