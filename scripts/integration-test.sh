@@ -13,6 +13,8 @@ tar -xzf "$TGZ" -C "$ROOTFS" --no-same-owner --exclude='./dev/*'
 printf 'nameserver 8.8.8.8\nnameserver 1.1.1.1\n' > "$ROOTFS/etc/resolv.conf.hos"
 rm -f "$ROOTFS/etc/resolv.conf"; mv "$ROOTFS/etc/resolv.conf.hos" "$ROOTFS/etc/resolv.conf"
 cp -a "$ROOTFS/root/." "$HOME_DIR/" 2>/dev/null || true
+# Like the app (OverlaySync): HamedOS's own files from this commit replace the image's copies.
+cp -a "$(dirname "$0")/../rootfs/app-assets/overlay/." "$ROOTFS/"
 
 # Use the Termux-only flags when this proot build has them.
 FLAGS=()
