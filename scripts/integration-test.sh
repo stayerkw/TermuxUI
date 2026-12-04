@@ -78,8 +78,7 @@ run -- 'exec /usr/local/bin/hamedos-terminal-window' > "$BASE/termwin.log" 2>&1 
 sleep 6
 pgrep -fa "xfce4-terminal" || {
   echo "HamedOS terminal window not open"; cat "$BASE/termwin.log"
-  run -- 'export DISPLAY=:1; timeout 8 xfce4-terminal --disable-server --hold --command "bash -c \"echo hello; tmux -S /tmp/hamedos/tmux.sock ls; sleep 20\""; echo "plain rc=$?"'
-  run -- 'export DISPLAY=:1 DBUS_SESSION_BUS_ADDRESS=disabled: NO_AT_BRIDGE=1; timeout 8 xfce4-terminal --disable-server --maximize --title HamedOS --font "Noto Sans Mono 13" --color-bg "#0B1014" --color-text "#F2F6F7" --hide-menubar --command /usr/local/bin/hamedos-shell; echo "full rc=$?"'
+  run -- 'export DISPLAY=:1 NO_AT_BRIDGE=1; timeout 8 xfce4-terminal --disable-server --command "bash -c \"/usr/local/bin/hamedos-shell 2> /tmp/hamedos/tw.out; echo rc=\\\$? >> /tmp/hamedos/tw.out; sleep 20\""; cat /tmp/hamedos/tw.out; env | grep -i -E "^(TERM|TMUX)"'
   exit 1; }
 run -- 'tmux -S /tmp/hamedos/tmux.sock list-clients' || true
 echo "desktop terminal OK"
