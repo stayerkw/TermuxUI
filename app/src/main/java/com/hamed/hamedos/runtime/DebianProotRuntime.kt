@@ -331,7 +331,7 @@ class DebianProotRuntime(
 
     /**
      * Linux's `xdg-open` / `$BROWSER` (hamedos-open) drops links into
-     * /tmp/hamedos/open/*.url; we pass them to the phone's browser.
+     * .url files in /tmp/hamedos/open; we pass them to the phone browser.
      */
     private fun startUrlWatcher() {
         urlWatcher?.cancel()
