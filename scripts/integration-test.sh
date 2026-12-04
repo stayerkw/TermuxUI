@@ -49,8 +49,12 @@ grep -qi "<html" "$BASE/terminal.html" || { echo "terminal page missing"; exit 1
 echo "terminal page OK (auth enforced)"
 
 echo "== desktop"
+# Same split as the app: X server as fake root, XFCE as the real user.
+run HOS_VNC_PASS=abcd1234 -- 'exec /usr/local/bin/hamedos-xserver' > "$BASE/xserver.log" 2>&1 &
+for _ in $(seq 1 100); do [ -S "$ROOTFS/tmp/.X11-unix/X1" ] && break; sleep 0.2; done
+[ -S "$ROOTFS/tmp/.X11-unix/X1" ] || { echo "X server did not start"; cat "$BASE/xserver.log"; exit 1; }
 ROOT_FLAG=()
-run HOS_VNC_PASS=abcd1234 -- 'exec /usr/local/bin/hamedos-desktop' > "$BASE/desktop.log" 2>&1 &
+run -- 'exec /usr/local/bin/hamedos-desktop' > "$BASE/desktop.log" 2>&1 &
 ROOT_FLAG=(-0)
 wait_port 6080 120 || { cat "$BASE/desktop.log"; exit 1; }
 curl -fsS http://127.0.0.1:6080/vnc.html -o "$BASE/vnc.html"

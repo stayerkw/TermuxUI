@@ -1,6 +1,6 @@
 #!/bin/bash
-# HamedOS desktop: XFCE on TigerVNC (:1) shown through noVNC on 127.0.0.1:6080.
-# Started by the HamedOS app; VNC password comes from HOS_VNC_PASS.
+# HamedOS desktop: XFCE on display :1 (hamedos-xserver), shown through noVNC
+# on 127.0.0.1:6080. Started by the HamedOS app after the X server.
 set -u
 # The desktop runs as the phone's real app user (not fake root), so D-Bus and
 # GLib can prove who they are. Give that user a name and /root as home.
@@ -15,22 +15,13 @@ mkdir -p "$RUN"
 export DISPLAY=:1
 export XDG_RUNTIME_DIR="$RUN/xdg"
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
-mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix
-rm -f /tmp/.X1-lock /tmp/.X11-unix/X1 "$RUN/desktop.pids"
+rm -f "$RUN/desktop.pids"
 dbus-uuidgen --ensure >/dev/null 2>&1 || true
 
-printf '%s\n' "${HOS_VNC_PASS:?HOS_VNC_PASS missing}" | vncpasswd -f > "$RUN/vncpasswd"
-chmod 600 "$RUN/vncpasswd"
-
-# -nolock: Android (and proot) cannot create the hard link X uses for its lock file.
-Xvnc :1 -nolock -geometry "${HOS_GEOMETRY:-1280x720}" -depth 24 -rfbport 5901 -localhost \
-  -SecurityTypes VncAuth -PasswordFile "$RUN/vncpasswd" \
-  -AlwaysShared -AcceptSetDesktopSize -nolisten tcp >"$RUN/xvnc.log" 2>&1 &
-echo $! >> "$RUN/desktop.pids"
-
+# The X server (hamedos-xserver) is started separately by the app.
 for _ in $(seq 1 100); do [ -S /tmp/.X11-unix/X1 ] && break; sleep 0.2; done
 if [ ! -S /tmp/.X11-unix/X1 ]; then
-  echo "[hamedos] Xvnc did not start:"; tail -n 20 "$RUN/xvnc.log"; exit 1
+  echo "[hamedos] X server is not running"; exit 1
 fi
 
 # English + Arabic keyboard, Alt+Shift switches.
@@ -66,7 +57,7 @@ echo "[hamedos] desktop ready"
 
 # Report what actually runs, so problems show up in the app's log screen.
 sleep 8
-for p in Xvnc xfconfd xfsettingsd xfwm4 xfce4-panel xfdesktop websockify; do
+for p in xfconfd xfsettingsd xfwm4 xfce4-panel xfdesktop websockify; do
   if pgrep -x "$p" >/dev/null 2>&1 || pgrep -f "$p" >/dev/null 2>&1; then
     echo "[hamedos] running: $p"
   else

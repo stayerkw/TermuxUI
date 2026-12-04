@@ -62,6 +62,7 @@ class DebianProotRuntime(
 
     private var session: Launched? = null
     private var desktopProc: Launched? = null
+    private var xserverProc: Launched? = null
 
     private class Launched(val process: Process, @Volatile var pid: Int = -1)
 
@@ -159,6 +160,7 @@ class DebianProotRuntime(
         _desktop.value = DesktopState.Stopped
         val left = withContext(Dispatchers.IO) {
             desktopProc = null
+            xserverProc = null
             session = null
             // Everything running as this app's Linux user, except the app itself.
             ProcessKiller.terminate(ProcessKiller.allOwnExceptApp())
@@ -206,11 +208,23 @@ class DebianProotRuntime(
         }
         _desktop.value = DesktopState.Starting
         val pass = randomToken(8)
+        // 1) X server as fake root (needs -nolock), 2) XFCE as the real app user
+        //    (D-Bus/GLib must be able to prove who they are to the kernel).
+        val xSocket = File(paths.rootfs, "tmp/.X11-unix/X1")
         val launched = withContext(Dispatchers.IO) {
             runCatching {
-                launch("exec /usr/local/bin/hamedos-desktop", mapOf("HOS_VNC_PASS" to pass), "desktop", fakeRoot = false)
+                xSocket.delete()
+                xserverProc = launch("exec /usr/local/bin/hamedos-xserver", mapOf("HOS_VNC_PASS" to pass), "xserver")
+                val deadline = System.currentTimeMillis() + 20_000
+                while (!xSocket.exists() && xserverProc?.process?.isAlive == true && System.currentTimeMillis() < deadline) {
+                    Thread.sleep(200)
+                }
+                if (!xSocket.exists()) throw IOException("X server did not start")
+                launch("exec /usr/local/bin/hamedos-desktop", emptyMap(), "desktop", fakeRoot = false)
             }
         }.getOrElse { e ->
+            withContext(Dispatchers.IO) { xserverProc?.let { killTree(it) } }
+            xserverProc = null
             _desktop.value = DesktopState.Error(e.message)
             return@withLock Result.failure(e)
         }
@@ -337,9 +351,12 @@ class DebianProotRuntime(
     private fun killDesktop(l: Launched) {
         val listed = File(paths.guestRunDir, "desktop.pids").takeIf { it.isFile }
             ?.readLines()?.mapNotNull { it.trim().toIntOrNull() }.orEmpty()
-        val roots = listed + if (l.pid > 0) listOf(l.pid) else emptyList()
+        val x = xserverProc
+        val roots = listed + listOf(l.pid, x?.pid ?: -1).filter { it > 0 }
         ProcessKiller.terminate(ProcessKiller.treeOf(roots))
         l.process.destroy()
+        x?.process?.destroy()
+        xserverProc = null
     }
 
     /** After a crash or force-stop, old Linux processes may still hold the ports. */

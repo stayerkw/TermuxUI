@@ -1,0 +1,14 @@
+#!/bin/bash
+# HamedOS X server: TigerVNC Xvnc on display :1 (VNC port 5901, local only).
+# Runs as (fake) root because -nolock needs it: Android cannot create the hard
+# link X uses for its lock file. The desktop itself runs as the real app user.
+set -u
+RUN=/tmp/hamedos
+mkdir -p "$RUN" /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix
+rm -f /tmp/.X1-lock /tmp/.X11-unix/X1
+printf '%s\n' "${HOS_VNC_PASS:?HOS_VNC_PASS missing}" | vncpasswd -f > "$RUN/vncpasswd"
+chmod 644 "$RUN/vncpasswd"
+echo "[hamedos] starting Xvnc ${HOS_GEOMETRY:-1280x720}"
+exec Xvnc :1 -nolock -geometry "${HOS_GEOMETRY:-1280x720}" -depth 24 -rfbport 5901 -localhost \
+  -SecurityTypes VncAuth -PasswordFile "$RUN/vncpasswd" \
+  -AlwaysShared -AcceptSetDesktopSize -nolisten tcp -ac
