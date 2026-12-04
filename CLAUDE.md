@@ -1,0 +1,38 @@
+# HamedOS — instructions for Claude Code
+
+You are working on **HamedOS**: an Android app (Kotlin + Jetpack Compose) that runs
+Debian 13 (arm64) under PRoot on the owner's Samsung Galaxy S25 Ultra, with an XFCE
+desktop (noVNC) and a web terminal (ttyd + tmux). You may be running *inside* that
+Debian, on the phone itself.
+
+## Owner
+- Hamed Al-Dahash. Always reply to him in **Arabic**.
+- Credit line in the UI: «من تطوير: حامد الدهاش».
+- He wants permanent root-cause fixes, not temporary patches.
+- He works from his phone: never ask him to edit files by hand or run long manual steps.
+
+## How changes ship
+- Branch: `hamedos-foundation` (default). Push → GitHub Actions builds everything:
+  - `build-apk.yml` → APK, published as the `hamedos-latest` pre-release.
+  - `build-rootfs.yml` (on `rootfs/**` changes) → Debian image, release `rootfs-v<N>`.
+  - `integration-test.yml` → boots the image under proot on an arm64 runner and
+    checks terminal, desktop and Claude Code. Keep it passing.
+- **Changing anything in `rootfs/` that should reach existing installs: bump
+  `rootfs/VERSION`.** APKs pin the SHA-256 of `rootfs-v<N>`; rebuilding the same
+  version breaks installs from older APKs.
+- Never commit a release signing key. `app/hamedos-debug.keystore` is debug-only.
+
+## Code rules
+- Screens never run commands. Everything goes through `runtime/LinuxRuntime.kt`.
+- No free-text from the UI to a shell outside the real terminal (ttyd).
+- Keep dependencies minimal (Compose, activity, core). Ask before adding libraries.
+- Strings live in `values/strings.xml` (English) and `values-ar/strings.xml` (Arabic, default UI).
+- Local pages (7681 terminal, 6080 desktop) bind to 127.0.0.1 and need per-session
+  passwords — keep it that way; other phone apps can reach localhost.
+- Linux-side scripts: `rootfs/overlay/usr/local/bin/hamedos-*`.
+
+## Known Android constraints (S25 Ultra, One UI)
+- `targetSdk` stays 28 (like Termux) so Linux programs can run; the app is not for Google Play.
+- No hard links (use `-nolock` for X, copies in the rootfs), no setuid, some `/proc`
+  files hidden (see `FakeProc.kt`).
+- Phantom process killer: the user must enable "Disable child process restrictions".
