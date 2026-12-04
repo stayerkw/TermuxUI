@@ -78,6 +78,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearLogs() = _runtime.value.clearLogs()
 
+    /** Web page events (errors, console messages) go to the same log. */
+    fun addUiLog(text: String) = _runtime.value.addLog(com.hamed.hamedos.runtime.LogEntry.Level.INFO, text)
+
+    fun diagnostics(): String = _runtime.value.diagnostics()
+
     fun setLanguage(language: AppLanguage) {
         container.settings.language = language
         _language.value = language

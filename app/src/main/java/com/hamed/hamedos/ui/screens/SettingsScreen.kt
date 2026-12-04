@@ -53,6 +53,7 @@ fun SettingsScreen(
     onEngine: (RuntimeKind) -> Unit,
     onSimulateFailure: (Boolean) -> Unit,
     resumeCount: Int,
+    onOpenLogs: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -131,6 +132,9 @@ fun SettingsScreen(
                 fontSize = 13.sp,
             )
             Text(stringResource(R.string.credit), color = HosColors.TextSecondary, fontSize = 13.sp)
+            TextButton(onClick = onOpenLogs, modifier = Modifier.heightIn(min = HosDimens.TouchMin)) {
+                Text(stringResource(R.string.logs_title), color = HosColors.Primary)
+            }
         }
     }
 }

@@ -144,4 +144,8 @@
     <string name="notif_channel">Linux session</string>
     <string name="notif_title">HamedOS is running Linux</string>
     <string name="notif_text">Tap to open. Stop it from the Home screen.</string>
+    <string name="logs_title">Log</string>
+    <string name="logs_copy">Copy</string>
+    <string name="logs_copied">Log copied — paste it in the chat</string>
+    <string name="logs_hint">If something does not work, tap Copy and send the text.</string>
 </resources>

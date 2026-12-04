@@ -84,6 +84,8 @@ class MockLinuxRuntime(
 
     override fun clearLogs() = log.clear()
 
+    override fun addLog(level: LogEntry.Level, text: String) = log.add(level, text)
+
     override suspend fun startDesktop(): Result<Unit> = unsupportedDesktop()
 
     override suspend fun stopDesktop(): Result<Unit> = Result.success(Unit)

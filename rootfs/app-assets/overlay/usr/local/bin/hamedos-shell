@@ -1,0 +1,8 @@
+#!/bin/bash
+# Shell for each terminal connection: reattach the persistent tmux session,
+# or fall back to a plain login shell if tmux cannot start on this phone.
+if tmux new-session -A -s main 2>/tmp/hamedos/tmux.err; then
+  exit 0
+fi
+echo "[hamedos] tmux failed: $(tail -n 3 /tmp/hamedos/tmux.err 2>/dev/null)"
+exec bash -l

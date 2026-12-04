@@ -38,4 +38,17 @@ websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >"$RUN/websockif
 echo $! >> "$RUN/desktop.pids"
 
 echo "[hamedos] desktop ready"
+
+# Report what actually runs, so problems show up in the app's log screen.
+sleep 8
+for p in Xvnc xfce4-session xfwm4 xfce4-panel xfdesktop websockify; do
+  if pgrep -x "$p" >/dev/null 2>&1 || pgrep -f "$p" >/dev/null 2>&1; then
+    echo "[hamedos] running: $p"
+  else
+    echo "[hamedos] NOT running: $p"
+  fi
+done
+if ! pgrep -f xfce4-session >/dev/null 2>&1; then
+  echo "[hamedos] XFCE log:"; tail -n 40 "$RUN/xfce.log" | sed 's/^/[xfce] /'
+fi
 wait

@@ -124,4 +124,8 @@
     <string name="notif_channel">جلسة Linux</string>
     <string name="notif_title">HamedOS يشغّل Linux</string>
     <string name="notif_text">اضغط للفتح. أوقفه من الشاشة الرئيسية.</string>
+    <string name="logs_title">السجل</string>
+    <string name="logs_copy">نسخ</string>
+    <string name="logs_copied">تم نسخ السجل — الصقه في المحادثة</string>
+    <string name="logs_hint">إذا لم يعمل شيء، اضغط «نسخ» وأرسل النص.</string>
 </resources>

@@ -8,6 +8,8 @@ class HamedOSApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Test builds: allow inspecting the terminal/desktop pages from a computer.
+        if (BuildConfig.DEBUG) android.webkit.WebView.setWebContentsDebuggingEnabled(true)
         container = AppContainer(this)
     }
 }

@@ -6,6 +6,9 @@ on:
     workflows: ["Build HamedOS rootfs"]
     types: [completed]
 
+permissions:
+  contents: write
+
 jobs:
   proot-e2e:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
@@ -34,5 +37,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "rootfs-v$(cat rootfs/VERSION)" -p 'hamedos-rootfs-arm64.tar.gz*' && sha256sum -c hamedos-rootfs-arm64.tar.gz.sha256
+      - name: Browser for screenshots
+        run: pip install --break-system-packages playwright && python3 -m playwright install --with-deps chromium
       - name: Terminal, desktop and Claude Code under proot
-        run: scripts/integration-test.sh hamedos-rootfs-arm64.tar.gz
+        env:
+          HOS_SCREENS_DIR: ${{ github.workspace }}/screens
+        run: mkdir -p screens && scripts/integration-test.sh hamedos-rootfs-arm64.tar.gz
+      - name: Publish screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls screens/*.png || exit 0
+          gh release view ci-screens >/dev/null 2>&1 || gh release create ci-screens --prerelease --title "CI screenshots" --notes "لقطات الاختبار الآلي (ليست للتنزيل)."
+          gh release upload ci-screens screens/*.png --clobber

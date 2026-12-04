@@ -39,6 +39,11 @@ android {
         jniLibs { useLegacyPackaging = true }
     }
 
+    // HamedOS's own Linux scripts (rootfs/app-assets/overlay) also ship inside the
+    // APK and are refreshed in Debian on every start, so script fixes reach the
+    // phone with an app update — no need to download Debian again.
+    sourceSets["main"].assets.srcDir(rootProject.file("rootfs/app-assets"))
+
     lint {
         disable += "ExpiredTargetSdkVersion"
         disable += "OldTargetApi"

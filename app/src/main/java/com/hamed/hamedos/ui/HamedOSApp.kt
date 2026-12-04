@@ -33,6 +33,7 @@ import com.hamed.hamedos.ui.screens.AppsScreen
 import com.hamed.hamedos.ui.screens.DesktopScreen
 import com.hamed.hamedos.ui.screens.FilesScreen
 import com.hamed.hamedos.ui.screens.HomeScreen
+import com.hamed.hamedos.ui.screens.LogsScreen
 import com.hamed.hamedos.ui.screens.SettingsScreen
 import com.hamed.hamedos.ui.screens.TerminalScreen
 import com.hamed.hamedos.ui.theme.HamedOSTheme
@@ -47,7 +48,7 @@ enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
 }
 
 /** Full-screen pages opened from Home, with a back arrow. */
-enum class Detail { TERMINAL, DESKTOP }
+enum class Detail { TERMINAL, DESKTOP, LOGS }
 
 /**
  * Basic navigation without a navigation library: one selected tab plus an
@@ -66,8 +67,8 @@ fun HamedOSApp(vm: MainViewModel) {
 
     // The Activity context, captured before the language wrapper replaces it.
     val hostContext = LocalContext.current
-    val terminalHolder = remember { WebViewHolder() }
-    val desktopHolder = remember { WebViewHolder() }
+    val terminalHolder = remember { WebViewHolder("terminal", vm::addUiLog) }
+    val desktopHolder = remember { WebViewHolder("desktop", vm::addUiLog) }
     // Drop the web pages when their Linux session ends.
     LaunchedEffect(terminalEndpoint) { if (terminalEndpoint == null) terminalHolder.destroy() }
     LaunchedEffect(desktop) { if (desktop !is DesktopState.Running) desktopHolder.destroy() }
@@ -104,6 +105,7 @@ fun HamedOSApp(vm: MainViewModel) {
                                 holder = terminalHolder,
                                 onProbe = vm::runProbe,
                                 onClear = vm::clearLogs,
+                                onOpenLogs = { detail = Detail.LOGS },
                                 onBack = { detail = null },
                             )
                             Detail.DESKTOP -> DesktopScreen(
@@ -112,6 +114,12 @@ fun HamedOSApp(vm: MainViewModel) {
                                 holder = desktopHolder,
                                 onStart = vm::startDesktop,
                                 onStop = vm::stopDesktop,
+                                onOpenLogs = { detail = Detail.LOGS },
+                                onBack = { detail = null },
+                            )
+                            Detail.LOGS -> LogsScreen(
+                                logs = logs,
+                                diagnostics = vm::diagnostics,
                                 onBack = { detail = null },
                             )
                             null -> when (tab) {
@@ -137,6 +145,7 @@ fun HamedOSApp(vm: MainViewModel) {
                                     onEngine = vm::selectEngine,
                                     onSimulateFailure = vm::setSimulateFailure,
                                     resumeCount = resumeCount,
+                                    onOpenLogs = { detail = Detail.LOGS },
                                 )
                             }
                         }

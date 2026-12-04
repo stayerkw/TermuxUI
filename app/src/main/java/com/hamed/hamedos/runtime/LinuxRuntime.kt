@@ -54,6 +54,12 @@ interface LinuxRuntime {
     /** Clear the visible log buffer. */
     fun clearLogs()
 
+    /** Lets the UI add what it sees (web page errors) to the same log. */
+    fun addLog(level: LogEntry.Level, text: String)
+
+    /** Extra details for the log screen (e.g. Linux-side log files). */
+    fun diagnostics(): String = ""
+
     // ---- Optional capabilities (only the Debian engine has them) ----
 
     /** Address of the real interactive terminal while running, else null. */

@@ -57,6 +57,12 @@ sleep 10
 pgrep -fa "xfce4-session|xfwm4|xfce4-panel" || { echo "XFCE not running"; run -- 'tail -n 40 /tmp/hamedos/xfce.log'; exit 1; }
 echo "XFCE OK"
 
+if [ -n "${HOS_SCREENS_DIR:-}" ]; then
+  echo "== browser view (phone-sized)"
+  python3 "$(dirname "$0")/screens.py" "$TOKEN" abcd1234 "$HOS_SCREENS_DIR" || { echo "terminal shows no text"; FAILED_VIEW=1; }
+  run -- 'tail -n 30 /tmp/hamedos/xfce.log; tail -n 15 /tmp/hamedos/xvnc.log' || true
+fi
+
 echo "== Claude Code install (informational)"
 if run -- 'hamedos-install-claude'; then
   # A fresh login shell, like opening the terminal again on the phone.
@@ -66,4 +72,5 @@ else
   echo "::warning::Claude Code install did not finish in CI"
 fi
 
+[ -z "${FAILED_VIEW:-}" ] || exit 1
 echo "ALL CHECKS PASSED"

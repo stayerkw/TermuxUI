@@ -59,6 +59,7 @@ fun DesktopScreen(
     holder: WebViewHolder,
     onStart: () -> Unit,
     onStop: () -> Unit,
+    onOpenLogs: () -> Unit,
     onBack: () -> Unit,
 ) {
     val host = LocalHostContext.current
@@ -67,6 +68,7 @@ fun DesktopScreen(
         Column(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { HosTopBar(stringResource(R.string.desktop_title), onBack) }
+                TextButton(onClick = onOpenLogs) { Text(stringResource(R.string.logs_title), color = HosColors.TextSecondary) }
                 TextButton(onClick = onStop) { Text(stringResource(R.string.desktop_stop), color = HosColors.Error) }
             }
             LocalWebPage(
@@ -130,6 +132,7 @@ fun DesktopScreen(
                     Text(stringResource(R.string.terminal_not_running), color = HosColors.Warning, fontSize = 12.sp)
                 }
                 Text(stringResource(R.string.desktop_tips), color = HosColors.TextSecondary, fontSize = 12.sp, lineHeight = 19.sp)
+                TextButton(onClick = onOpenLogs) { Text(stringResource(R.string.logs_title), color = HosColors.Primary) }
             }
         }
     }

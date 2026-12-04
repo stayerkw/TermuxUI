@@ -61,18 +61,25 @@ fun TerminalScreen(
     holder: WebViewHolder,
     onProbe: (Probe) -> Unit,
     onClear: () -> Unit,
+    onOpenLogs: () -> Unit,
     onBack: () -> Unit,
 ) {
     val host = LocalHostContext.current
     if (endpoint != null && host != null && state is RuntimeState.Running) {
-        WebTerminal(endpoint, holder, host, onBack)
+        WebTerminal(endpoint, holder, host, onOpenLogs, onBack)
     } else {
         ProbeTerminal(state, simulated, logs, onProbe, onClear, onBack)
     }
 }
 
 @Composable
-private fun WebTerminal(endpoint: WebEndpoint, holder: WebViewHolder, host: Context, onBack: () -> Unit) {
+private fun WebTerminal(
+    endpoint: WebEndpoint,
+    holder: WebViewHolder,
+    host: Context,
+    onOpenLogs: () -> Unit,
+    onBack: () -> Unit,
+) {
     Column(
         Modifier
             .fillMaxSize()
@@ -80,6 +87,9 @@ private fun WebTerminal(endpoint: WebEndpoint, holder: WebViewHolder, host: Cont
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { HosTopBar(stringResource(R.string.terminal_title), onBack) }
+            TextButton(onClick = onOpenLogs) {
+                Text(stringResource(R.string.logs_title), color = HosColors.TextSecondary)
+            }
             TextButton(onClick = { holder.reload() }) {
                 Text(stringResource(R.string.terminal_reload), color = HosColors.Primary)
             }

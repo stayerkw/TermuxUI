@@ -32,7 +32,7 @@ RUN cd /tmp \
  && rm -f ttyd.aarch64 SHA256SUMS \
  && /usr/local/bin/ttyd --version
 
-COPY overlay/ /
+COPY app-assets/overlay/ /
 # ~/.local/bin (where Claude Code installs) must be on PATH in every shell:
 # login shells (/etc/profile resets PATH for root) and the XFCE terminal.
 RUN chmod 755 /usr/local/bin/hamedos-* \

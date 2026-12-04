@@ -4,8 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.view.ViewGroup
+import android.webkit.ConsoleMessage
 import android.webkit.HttpAuthHandler
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -23,7 +27,7 @@ val LocalHostContext = staticCompositionLocalOf<Context?> { null }
  * Keeps one WebView alive per page, so leaving the Terminal or Desktop screen and
  * coming back does not reload it (the Linux session itself lives in tmux/XFCE).
  */
-class WebViewHolder {
+class WebViewHolder(private val tag: String, private val logger: (String) -> Unit) {
     private var view: WebView? = null
     private var loadedUrl: String? = null
 
@@ -47,7 +51,18 @@ class WebViewHolder {
             settings.textZoom = 100
             isFocusable = true
             isFocusableInTouchMode = true
-            webViewClient = LocalOnlyClient(endpoint)
+            webViewClient = LocalOnlyClient(endpoint) { logger("[$tag] $it") }
+            webChromeClient = object : WebChromeClient() {
+                override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                    if (message.messageLevel() != ConsoleMessage.MessageLevel.LOG &&
+                        message.messageLevel() != ConsoleMessage.MessageLevel.DEBUG
+                    ) {
+                        logger("[$tag] js ${message.messageLevel()}: ${message.message()} (${message.sourceId()}:${message.lineNumber()})")
+                    }
+                    return true
+                }
+            }
+            logger("[$tag] opening ${endpoint.url.substringBefore("&password")}")
             loadUrl(endpoint.url)
         }
         view = web
@@ -85,16 +100,37 @@ class WebViewHolder {
 }
 
 /** Only our own 127.0.0.1 pages may load; credentials are given only to them. */
-private class LocalOnlyClient(private val endpoint: WebEndpoint) : WebViewClient() {
+private class LocalOnlyClient(
+    private val endpoint: WebEndpoint,
+    private val log: (String) -> Unit,
+) : WebViewClient() {
+    private var authAttempts = 0
+
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
         request.url.host != "127.0.0.1"
 
     override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String, realm: String) {
-        if (host == "127.0.0.1" && endpoint.user != null && endpoint.password != null) {
+        // WebView may report the host with or without the port.
+        val local = host == "127.0.0.1" || host.startsWith("127.0.0.1:") || host == "localhost"
+        if (local && endpoint.user != null && endpoint.password != null && authAttempts < 3) {
+            authAttempts++
             handler.proceed(endpoint.user, endpoint.password)
         } else {
+            log("auth refused for host=$host realm=$realm")
             handler.cancel()
         }
+    }
+
+    override fun onPageFinished(view: WebView, url: String) {
+        log("page loaded")
+    }
+
+    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+        log("load error ${error.errorCode} ${error.description} ${request.url.path}")
+    }
+
+    override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+        log("HTTP ${response.statusCode} ${request.url.path}")
     }
 }
 

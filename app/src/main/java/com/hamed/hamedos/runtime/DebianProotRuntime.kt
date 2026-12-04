@@ -3,6 +3,7 @@ package com.hamed.hamedos.runtime
 import android.content.Context
 import android.os.Build
 import com.hamed.hamedos.runtime.proot.HosPaths
+import com.hamed.hamedos.runtime.proot.OverlaySync
 import com.hamed.hamedos.runtime.proot.ProcessKiller
 import com.hamed.hamedos.runtime.proot.ProotLauncher
 import com.hamed.hamedos.runtime.proot.RootfsInstaller
@@ -116,7 +117,12 @@ class DebianProotRuntime(
         deviceProblem()?.let { return@withLock fail(it) }
 
         _status.value = RuntimeState.Starting
-        withContext(Dispatchers.IO) { cleanupLeftovers() }
+        withContext(Dispatchers.IO) {
+            cleanupLeftovers()
+            runCatching { OverlaySync(context.assets, paths.rootfs).sync() }
+                .onSuccess { log.add(LogEntry.Level.INFO, "updated $it HamedOS files in Debian") }
+                .onFailure { log.add(LogEntry.Level.WARN, "could not update HamedOS files: ${it.message}") }
+        }
         val token = randomToken(24)
         val launched = withContext(Dispatchers.IO) {
             runCatching {
@@ -134,7 +140,8 @@ class DebianProotRuntime(
             session = null
             return@withLock fail(ErrorCode.START_FAILED, "terminal service did not answer")
         }
-        _terminal.value = WebEndpoint("http://127.0.0.1:$TERMINAL_PORT/", "hamedos", token)
+        withContext(Dispatchers.IO) { selfCheck(TERMINAL_PORT, "/", "hamedos", token) }
+        _terminal.value = WebEndpoint("http://127.0.0.1:$TERMINAL_PORT/?rendererType=dom", "hamedos", token)
         _desktop.value = DesktopState.Stopped
         SessionService.start(context)
         log.add(LogEntry.Level.INFO, "Debian is running")
@@ -213,6 +220,7 @@ class DebianProotRuntime(
             _desktop.value = DesktopState.Error("desktop did not start")
             return@withLock Result.failure(RuntimeFailure(ErrorCode.START_FAILED, "desktop"))
         }
+        withContext(Dispatchers.IO) { selfCheck(DESKTOP_PORT, "/vnc.html", null, null) }
         val url = "http://127.0.0.1:$DESKTOP_PORT/vnc.html?autoconnect=true&reconnect=true" +
             "&resize=remote&show_dot=true&password=$pass"
         _desktop.value = DesktopState.Running(WebEndpoint(url))
@@ -253,6 +261,46 @@ class DebianProotRuntime(
     }
 
     override fun clearLogs() = log.clear()
+
+    override fun addLog(level: LogEntry.Level, text: String) = log.add(level, text)
+
+    // ------------------------------------------------------------ diagnostics
+
+    override fun diagnostics(): String = buildString {
+        appendLine("== device")
+        appendLine("android ${Build.VERSION.RELEASE} (sdk ${Build.VERSION.SDK_INT}) ${Build.MANUFACTURER} ${Build.MODEL}")
+        appendLine("abis ${Build.SUPPORTED_ABIS.joinToString()}")
+        appendLine("proot present=${paths.hasProot()} installed=${paths.isInstalled()}")
+        appendLine("free space ${paths.base.usableSpace / 1_048_576} MB")
+        appendLine("child processes of this app: ${runCatching { ProcessKiller.allOwnExceptApp().size }.getOrDefault(-1)}")
+        for (name in listOf("xvnc.log", "xfce.log", "websockify.log", "tmux.err")) {
+            val f = File(paths.guestRunDir, name)
+            if (f.isFile) {
+                appendLine("== /tmp/hamedos/$name")
+                runCatching { f.readLines().takeLast(40).forEach { appendLine(it) } }
+            }
+        }
+    }
+
+    /** Asks the local page like the WebView will, and logs what came back. */
+    private fun selfCheck(port: Int, path: String, user: String?, password: String?) {
+        try {
+            val conn = (java.net.URL("http://127.0.0.1:$port$path").openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 2000
+                readTimeout = 4000
+                if (user != null && password != null) {
+                    val raw = "$user:$password".toByteArray()
+                    setRequestProperty("Authorization", "Basic " + android.util.Base64.encodeToString(raw, android.util.Base64.NO_WRAP))
+                }
+            }
+            val code = conn.responseCode
+            val size = runCatching { conn.inputStream.use { it.readBytes().size } }.getOrDefault(-1)
+            log.add(LogEntry.Level.INFO, "check http://127.0.0.1:$port$path -> HTTP $code, $size bytes")
+            conn.disconnect()
+        } catch (e: IOException) {
+            log.add(LogEntry.Level.WARN, "check port $port failed: ${e.message}")
+        }
+    }
 
     // ----------------------------------------------------------------- helpers
 
