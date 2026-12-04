@@ -71,6 +71,7 @@ class DebianProotRuntime(
     private var session: Launched? = null
     private var desktopProc: Launched? = null
     private var xserverProc: Launched? = null
+    private val windowProcs = java.util.concurrent.CopyOnWriteArrayList<Launched>()
 
     private class Launched(val process: Process, @Volatile var pid: Int = -1)
 
@@ -189,6 +190,7 @@ class DebianProotRuntime(
         val left = withContext(Dispatchers.IO) {
             desktopProc = null
             xserverProc = null
+            windowProcs.clear()
             session = null
             // Everything running as this app's Linux user, except the app itself.
             ProcessKiller.terminate(ProcessKiller.allOwnExceptApp())
@@ -269,6 +271,7 @@ class DebianProotRuntime(
             "&resize=remote&show_dot=true&password=$pass"
         _desktop.value = DesktopState.Running(WebEndpoint(url))
         log.add(LogEntry.Level.INFO, "desktop is running")
+        openTerminalWindow()
         Result.success(Unit)
     }
 
@@ -362,6 +365,10 @@ class DebianProotRuntime(
                         val isAction = f.name.endsWith(".action")
                         f.delete()
                         when {
+                            isAction && text == "terminal-window" -> {
+                                log.add(LogEntry.Level.INFO, "action from Linux: $text")
+                                openTerminalWindow()
+                            }
                             isAction && text in ALLOWED_ACTIONS -> {
                                 log.add(LogEntry.Level.INFO, "action from Linux: $text")
                                 _urlRequests.tryEmit("hamedos://$text")
@@ -374,6 +381,20 @@ class DebianProotRuntime(
                     }
                 delay(700)
             }
+        }
+    }
+
+    /**
+     * Root terminal window on the desktop (xfce4-terminal: Arabic shown
+     * correctly), attached to the same tmux session as the web terminal.
+     * Runs as fake root so Claude Code and apt keep full rights.
+     */
+    private fun openTerminalWindow() {
+        if (_desktop.value !is DesktopState.Running) return
+        scope.launch {
+            runCatching { launch("exec /usr/local/bin/hamedos-terminal-window", emptyMap(), "terminal-window") }
+                .onSuccess { windowProcs += it }
+                .onFailure { log.add(LogEntry.Level.WARN, "terminal window: ${it.message}") }
         }
     }
 
@@ -411,10 +432,12 @@ class DebianProotRuntime(
         val listed = File(paths.guestRunDir, "desktop.pids").takeIf { it.isFile }
             ?.readLines()?.mapNotNull { it.trim().toIntOrNull() }.orEmpty()
         val x = xserverProc
-        val roots = listed + listOf(l.pid, x?.pid ?: -1).filter { it > 0 }
+        val windows = windowProcs.toList().also { windowProcs.clear() }
+        val roots = listed + (listOf(l.pid, x?.pid ?: -1) + windows.map { it.pid }).filter { it > 0 }
         ProcessKiller.terminate(ProcessKiller.treeOf(roots))
         l.process.destroy()
         x?.process?.destroy()
+        windows.forEach { it.process.destroy() }
         xserverProc = null
     }
 
@@ -457,7 +480,7 @@ class DebianProotRuntime(
 
     companion object {
         /** Requests Linux may send to the app (see hamedos-update-app). */
-        val ALLOWED_ACTIONS = setOf("update-app")
+        val ALLOWED_ACTIONS = setOf("update-app", "terminal-window")
         const val TERMINAL_PORT = 7681
         const val DESKTOP_PORT = 6080
     }

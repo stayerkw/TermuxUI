@@ -1,0 +1,11 @@
+#!/bin/bash
+# Ask the HamedOS app to do something Linux cannot do by itself.
+#   hamedos-request terminal-window   open another root terminal window on the desktop
+#   hamedos-request update-app        install the newest HamedOS build
+case "${1:-}" in
+  terminal-window|update-app) ;;
+  *) echo "usage: hamedos-request terminal-window|update-app" >&2; exit 1 ;;
+esac
+dir=/tmp/hamedos/open
+mkdir -p "$dir"
+echo "$1" > "$dir/.$$.tmp" && mv "$dir/.$$.tmp" "$dir/$(date +%s%N).action"

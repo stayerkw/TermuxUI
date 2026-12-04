@@ -1,0 +1,10 @@
+#!/bin/bash
+# HamedOS terminal window on the desktop: xfce4-terminal (VTE draws Arabic
+# joined and right-to-left) showing the same root tmux session as the web
+# terminal. Started by the HamedOS app as root; D-Bus is not used, because
+# under proot the fake root user cannot authenticate to it.
+export DISPLAY="${DISPLAY:-:1}"
+export DBUS_SESSION_BUS_ADDRESS=disabled: NO_AT_BRIDGE=1
+exec xfce4-terminal --disable-server --maximize --title "HamedOS" \
+  --font "Noto Sans Mono 13" --color-bg "#0B1014" --color-text "#F2F6F7" \
+  --hide-menubar --command /usr/local/bin/hamedos-shell

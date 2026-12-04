@@ -73,15 +73,11 @@ for part in xfwm4 xfce4-panel xfdesktop; do
 done
 echo "XFCE OK (window manager, panel, desktop)"
 
-echo "== desktop terminal joins the root session"
-for _ in $(seq 1 150); do [ -S "$ROOTFS/tmp/hamedos/desktop.dtach" ] && break; sleep 0.2; done
-[ -S "$ROOTFS/tmp/hamedos/desktop.dtach" ] || {
-  echo "desktop terminal bridge missing"; cat "$BASE/terminal.log"; ls -la "$ROOTFS/tmp/hamedos"; pgrep -fa "dtach|tmux|hamedos-shell"
-  run -- 'TERM=xterm-256color dtach -n /tmp/hamedos/try.dtach -Ez /usr/local/bin/hamedos-shell; echo rc=$?; sleep 2; ls -la /tmp/hamedos; pgrep -fa dtach'
-  exit 1; }
-sleep 3
-pgrep -fa "dtach -a" || { echo "desktop terminal is not attached"; }
-pgrep -fa "xfce4-terminal" >/dev/null || { echo "HamedOS terminal window not open"; tail -n 30 "$ROOTFS/tmp/hamedos/xfce.log"; exit 1; }
+echo "== HamedOS terminal window (root, like the app opens it)"
+run -- 'exec /usr/local/bin/hamedos-terminal-window' > "$BASE/termwin.log" 2>&1 &
+sleep 6
+pgrep -fa "xfce4-terminal" || { echo "HamedOS terminal window not open"; cat "$BASE/termwin.log"; exit 1; }
+run -- 'tmux -S /tmp/hamedos/tmux.sock list-clients' || true
 echo "desktop terminal OK"
 
 if [ -n "${HOS_SCREENS_DIR:-}" ]; then

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=HamedOS Terminal
+Name[ar]=طرفية HamedOS
+Comment=Root terminal with Claude Code (Arabic shown correctly)
+Comment[ar]=طرفية بصلاحيات كاملة مع Claude Code (العربية تظهر صحيحة)
+Exec=/usr/local/bin/hamedos-request terminal-window
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+Terminal=false

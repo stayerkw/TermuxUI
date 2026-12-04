@@ -25,7 +25,7 @@ android {
         // CI passes -Phos.versionCode=<run number> so every build can update the
         // previous one from inside the app (Settings → App update).
         versionCode = (project.findProperty("hos.versionCode") as String?)?.toIntOrNull() ?: 5
-        versionName = "0.4.0"
+        versionName = "0.4.1"
 
         // Phones only: the S25 Ultra and other 64-bit ARM devices.
         ndk { abiFilters += "arm64-v8a" }
