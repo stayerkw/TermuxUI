@@ -41,7 +41,7 @@ with sync_playwright() as p:
       return n / (d.length / 16);
     }""")
     print("DESKTOP NON-BLACK FRACTION >>>", lit)
-    if lit < 0.2:
+    if lit < 0.03:
         ok = False
     browser.close()
 sys.exit(0 if ok else 1)

@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl wget git nano less procps psmisc locales tzdata \
       bash-completion tmux unzip xz-utils openssh-client python3 \
       dbus dbus-x11 xauth x11-xkb-utils x11-xserver-utils \
-      xfce4 xfce4-terminal thunar mousepad adwaita-icon-theme \
+      xfce4 xfce4-terminal xfce4-helpers thunar mousepad adwaita-icon-theme \
       tigervnc-standalone-server tigervnc-tools novnc websockify \
       fonts-noto-core fonts-dejavu-core \
       nodejs npm \
