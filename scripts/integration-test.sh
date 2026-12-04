@@ -42,12 +42,16 @@ run HOS_TOKEN=$TOKEN -- 'exec /usr/local/bin/hamedos-terminal-service' > "$BASE/
 wait_port 7681 60 || { cat "$BASE/terminal.log"; exit 1; }
 code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7681/)
 [ "$code" = "401" ] || { echo "expected 401 without password, got $code"; exit 1; }
-curl -fsS -u "hamedos:$TOKEN" http://127.0.0.1:7681/ | grep -qi "<html" && echo "terminal page OK (auth enforced)"
+curl -fsS -u "hamedos:$TOKEN" http://127.0.0.1:7681/ -o "$BASE/terminal.html"
+grep -qi "<html" "$BASE/terminal.html" || { echo "terminal page missing"; exit 1; }
+echo "terminal page OK (auth enforced)"
 
 echo "== desktop"
 run HOS_VNC_PASS=abcd1234 -- 'exec /usr/local/bin/hamedos-desktop' > "$BASE/desktop.log" 2>&1 &
 wait_port 6080 120 || { cat "$BASE/desktop.log"; exit 1; }
-curl -fsS http://127.0.0.1:6080/vnc.html | grep -qi "noVNC" && echo "noVNC page OK"
+curl -fsS http://127.0.0.1:6080/vnc.html -o "$BASE/vnc.html"
+grep -qi "noVNC" "$BASE/vnc.html" || { echo "noVNC page missing"; exit 1; }
+echo "noVNC page OK"
 sleep 10
 pgrep -fa "xfce4-session|xfwm4|xfce4-panel" || { echo "XFCE not running"; run -- 'tail -n 40 /tmp/hamedos/xfce.log'; exit 1; }
 echo "XFCE OK"

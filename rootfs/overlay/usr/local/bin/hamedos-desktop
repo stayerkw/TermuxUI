@@ -14,7 +14,8 @@ dbus-uuidgen --ensure >/dev/null 2>&1 || true
 printf '%s\n' "${HOS_VNC_PASS:?HOS_VNC_PASS missing}" | vncpasswd -f > "$RUN/vncpasswd"
 chmod 600 "$RUN/vncpasswd"
 
-Xvnc :1 -geometry "${HOS_GEOMETRY:-1280x720}" -depth 24 -rfbport 5901 -localhost \
+# -nolock: Android (and proot) cannot create the hard link X uses for its lock file.
+Xvnc :1 -nolock -geometry "${HOS_GEOMETRY:-1280x720}" -depth 24 -rfbport 5901 -localhost \
   -SecurityTypes VncAuth -PasswordFile "$RUN/vncpasswd" \
   -AlwaysShared -AcceptSetDesktopSize -nolisten tcp >"$RUN/xvnc.log" 2>&1 &
 echo $! >> "$RUN/desktop.pids"
