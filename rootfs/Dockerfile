@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       bash-completion tmux unzip xz-utils openssh-client python3 \
       dbus dbus-x11 xauth x11-xkb-utils x11-xserver-utils \
       xfce4 xfce4-terminal thunar mousepad adwaita-icon-theme \
-      tigervnc-standalone-server tigervnc-tools novnc websockify ttyd \
+      tigervnc-standalone-server tigervnc-tools novnc websockify \
       fonts-noto-core fonts-dejavu-core \
       nodejs npm \
  && sed -i -e 's/^# *en_US.UTF-8/en_US.UTF-8/' -e 's/^# *ar_KW.UTF-8/ar_KW.UTF-8/' /etc/locale.gen \
@@ -20,6 +20,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
        /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml || true) \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /usr/share/man/*
+
+# ttyd (web terminal) is not packaged in Debian 13: use the official static
+# arm64 build, checked against the release's SHA256SUMS.
+ARG TTYD_VERSION=1.7.7
+RUN cd /tmp \
+ && curl -fsSLO "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.aarch64" \
+ && curl -fsSLO "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/SHA256SUMS" \
+ && grep -E "[ *]ttyd\.aarch64\$" SHA256SUMS | sha256sum -c - \
+ && install -m 755 ttyd.aarch64 /usr/local/bin/ttyd \
+ && rm -f ttyd.aarch64 SHA256SUMS \
+ && /usr/local/bin/ttyd --version
 
 COPY overlay/ /
 RUN chmod 755 /usr/local/bin/hamedos-* \
